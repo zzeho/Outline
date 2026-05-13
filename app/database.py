@@ -1,16 +1,17 @@
-# Import SQLAlchemy engine creator
 from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Import Base metadata from models
-from app.models.models import Base
+DATABASE_URL = "sqlite:///./study_workspace.db"
 
-# PostgreSQL connection URL
-DATABASE_URL = "postgresql://outline_user:yourpassword@localhost/outline_db"
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread": False}
+)
 
-# Create database engine
-engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
 
-# Create all tables from model classes
-Base.metadata.create_all(engine)
-
-print("Tables created!")
+Base = declarative_base()
