@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Folders</h1>
+
+    {% for folder in folders %}
+    <p>
+        {{ folder.name }} <br> {{ folder.folder_type }}
+    </p>
+    {% endfor %}
+
+{% endblock %}

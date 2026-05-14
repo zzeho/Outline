@@ -1,0 +1,61 @@
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+}
+
+
+/* Main navigation bar */
+.navbar {
+    display: flex;     /* Places left and right sections horizontally */
+    justify-content: space-between;    /* Pushes left side left and right side right */
+    align-items: center;    /* Centers items vertically */
+    background-color: #1e1e1e;
+    padding: 18px 32px;    /* Space inside navbar */
+    border-bottom: 2px solid #2d2d2d;    /* Small border line under navbar */
+}
+
+
+/* Left side of navbar */
+.nav-left {
+    display: flex;    /* Makes items appear next to each other */
+    align-items: center;    /* Vertically centers items */
+    gap: 24px;
+}
+
+
+/* Right side of navbar */
+.nav-right {
+    display: flex;    /* Keeps items horizontal */
+    align-items: center;
+}
+
+
+/* All navbar links */
+.navbar a {
+    text-decoration: none;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    transition: 0.2s ease;
+}
+
+
+/* Hover effect for navbar links */
+.navbar a:hover {
+    opacity: 0.7;    /* Slight fade when hovering */
+}
+
+
+/* Home section styling */
+.home-page {
+    padding-right: 10px;    /* Adds spacing after Home */
+    border-right: 2px solid #444;    /* Divider line between Home and My Folders */
+}
+
+
+/* Main page content area */
+.page-content {
+    padding: 32px;
+}

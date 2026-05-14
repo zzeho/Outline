@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>New Folder</h1>
+
+    <form method="post" action="/folders/create">
+        <input type="text" name="name" placeholder="Folder name">
+
+        <input type="text" name="folder_type" placeholder="Folder type">
+
+        <input type="number" name="parent_id" placeholder="Parent ID">
+
+        <button type="submit">Create folder</button>
+    </form>
+
+{% endblock %}

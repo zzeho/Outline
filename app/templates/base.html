@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Outline</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="nav-left">
+            <div class="home-page">
+                <a href="/index">Home</a>
+            </div>
+
+            <a href="/folders">My Folders</a>
+        </div>
+
+        <div class="nav-right">
+            <a href="/new_folder">New Folder</a>
+        </div>
+
+    </nav>
+
+    <main class="page-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>

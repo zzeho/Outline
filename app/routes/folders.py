@@ -1,10 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Form
 from sqlalchemy.orm import Session
+from typing import List
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
 
 from app.database import SessionLocal
 from app import models, schemas
 
-router = APIRouter(prefix="/folders", tags=["folders"])
+router = APIRouter(prefix="", tags=["folders"])
+templates = Jinja2Templates(directory="app/templates")
 
 # Explanation: This opens a database session for each request and closes it afterwards.
 def get_db():
@@ -30,7 +34,7 @@ def create_folder(folder: schemas.FolderCreate, db: Session = Depends(get_db)):
     return new_folder
 
 # Explanation: This returns all folders currently saved in the database.
-@router.get("/", response_model=list[schemas.FolderRead])
+@router.get("/", response_model=List[schemas.FolderRead])
 def get_folders(db: Session = Depends(get_db)):
     return db.query(models.Folder).all()
 
@@ -74,3 +78,57 @@ def delete_folder(folder_id: int, db: Session = Depends(get_db)):
     return {
         "message": "Folder deleted successfully"
     }
+
+@router.get("/index")
+def index(request: Request, db: Session = Depends(get_db)):
+    folders = db.query(models.Folder).all()
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "folders": folders
+        }
+    )
+
+@router.get("/folders")
+def my_folders(request: Request, db: Session = Depends(get_db)):
+    folders = db.query(models.Folder).all()
+    return templates.TemplateResponse(
+        "folders.html",
+        {
+            "request": request,
+            "folders": folders
+        }
+    )
+
+@router.get("/new_folder")
+def new_folder_page(request: Request, db: Session = Depends(get_db)):
+    folders = db.query(models.Folder).all()
+    return templates.TemplateResponse(
+        "new_folder.html",
+        {
+            "request": request,
+            "folders": folders
+        }
+    )
+
+@router.post("/create")
+def create_folder_form(
+    name: str = Form(...),
+    folder_type: str = Form(...),
+    parent_id: int = Form(None),
+    db: Session = Depends(get_db)
+):
+
+    # Creates a new Folder project.
+    new_folder = models.Folder(
+        name=name,
+        folder_type=folder_type,
+        parent_id=parent_id
+    )
+
+    # Save the folder into db
+    db.add(new_folder)
+    db.commit()
+
+    return RedirectResponse(url="/folders/page", status_code=303)
