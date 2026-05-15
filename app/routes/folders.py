@@ -59,22 +59,17 @@ def update_folder(folder_id: int, folder: schemas.FolderUpdate, db: Session = De
 @router.delete("/{folder_id}")
 def delete_folder(folder_id: int, db: Session = Depends(get_db)):
 
-    # Explanation: This searches for the folder we want to delete.
     folder_to_delete = db.query(models.Folder).filter(
         models.Folder.id == folder_id
     ).first()
 
-    # Explanation: If no folder exists with that id, return an error.
     if not folder_to_delete:
         raise HTTPException(status_code=404, detail="Folder not found")
 
-    # Explanation: Marks the folder for deletion.
     db.delete(folder_to_delete)
 
-    # Explanation: Permanently saves the deletion into the database.
     db.commit()
 
-    # Explanation: Returns a success message to the user.
     return {
         "message": "Folder deleted successfully"
     }
@@ -82,11 +77,24 @@ def delete_folder(folder_id: int, db: Session = Depends(get_db)):
 @router.get("/index")
 def index(request: Request, db: Session = Depends(get_db)):
     folders = db.query(models.Folder).all()
+
+    if len(folders) == 0:
+        default_folder = None
+        child_folders = []
+
+    else:
+        default_folder = folders[0]
+
+        child_folders = (
+            db.query(models.Folder).filter(models.Folder.parent_id == default_folder.id).all()
+        )
+
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
-            "folders": folders
+            "default_folder": default_folder,
+            "child_folders": child_folders,
         }
     )
 
@@ -101,34 +109,101 @@ def my_folders(request: Request, db: Session = Depends(get_db)):
         }
     )
 
-@router.get("/new_folder")
-def new_folder_page(request: Request, db: Session = Depends(get_db)):
-    folders = db.query(models.Folder).all()
+@router.get("/folders/{folder_id}")
+def folder_detail(
+    folder_id: int,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    current_folder = (
+        db.query(models.Folder)
+        .filter(models.Folder.id == folder_id)
+        .first()
+    )
+
+    child_folders = (
+        db.query(models.Folder)
+        .filter(models.Folder.parent_id == folder_id)
+        .all()
+    )
+
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "default_folder": current_folder,
+            "child_folders": child_folders,
+        }
+    )
+# This function opens one folder and shows the folders inside it using the same index page layout.
+@router.get("/folders/{folder_id}")
+def open_folder(
+    folder_id: int,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    current_folder = (
+        db.query(models.Folder)
+        .filter(models.Folder.id == folder_id)
+        .first()
+    )
+
+    child_folders = (
+        db.query(models.Folder)
+        .filter(models.Folder.parent_id == folder_id)
+        .all()
+    )
+
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "default_folder": current_folder,
+            "child_folders": child_folders,
+        }
+    )
+
+# Shows the create-folder form and remembers which folder the new folder should belong to.
+@router.get("/new_folder/{parent_id}")
+def new_folder(
+    request: Request,
+    parent_id: int,
+):
     return templates.TemplateResponse(
         "new_folder.html",
         {
             "request": request,
-            "folders": folders
+            "parent_id": parent_id,
+        }
+    )
+
+@router.get("/new_folder")
+def new_folder_root(request: Request):
+    return templates.TemplateResponse(
+        "new_folder.html",
+        {
+            "request": request,
+            "parent_id": "",
         }
     )
 
 @router.post("/create")
 def create_folder_form(
     name: str = Form(...),
-    folder_type: str = Form(...),
-    parent_id: int = Form(None),
+    parent_id: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    if parent_id == "":
+        parent_id = None
+    else:
+        parent_id = int(parent_id)
 
-    # Creates a new Folder project.
     new_folder = models.Folder(
         name=name,
-        folder_type=folder_type,
         parent_id=parent_id
     )
 
-    # Save the folder into db
     db.add(new_folder)
     db.commit()
 
-    return RedirectResponse(url="/folders/page", status_code=303)
+    return RedirectResponse(url="/folders", status_code=303)
