@@ -27,7 +27,7 @@ body {
 .nav-left {
     display: flex;    /* Makes items appear next to each other */
     align-items: center;    /* Vertically centers items */
-    gap: 24px;
+    gap: 12px;
 }
 
 
@@ -35,6 +35,7 @@ body {
 .nav-right {
     display: flex;    /* Keeps items horizontal */
     align-items: center;
+    gap: 24px;
 }
 
 
