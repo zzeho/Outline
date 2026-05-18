@@ -4,6 +4,8 @@
 
 {% if request.session.get("username") %}
 
+    <p>You are logged in as {{ request.session.get("username") }}</p>
+
     {% if default_folder == None %}
 
         <a href="/new_folder" class="folder-card placeholder-card">
@@ -39,7 +41,7 @@
 
     <h1>Welcome to Outline</h1>
 
-    <p>Please log in or sign up</p>
+    <p>Please log in or sign up.</p>
 
     <a href="/login">Log in</a>
     <a href="/register">Sign up</a>

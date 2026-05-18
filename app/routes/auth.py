@@ -23,7 +23,6 @@ def register_page(request: Request):
         }
     )
 
-
 # This function creates a new user account after checking username and password rules.
 @router.post("/register")
 def register_user(

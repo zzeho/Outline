@@ -34,7 +34,12 @@ def create_folder(folder: schemas.FolderCreate, db: Session = Depends(get_db)):
 
 # Explanation: This returns all folders currently saved in the database.
 @router.get("/", response_model=List[schemas.FolderRead])
-def get_folders(db: Session = Depends(get_db)):
+def get_folders(request: Request, db: Session = Depends(get_db)):
+    if "user_id" not in request.session:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    user_id = request.session["user_id"]
+
     return db.query(models.Folder).filter(models.Folder.user_id == user_id).all()
 
 # Explanation: This updates an existing folder in the database.
@@ -74,25 +79,21 @@ def delete_folder(folder_id: int, db: Session = Depends(get_db)):
 
 @router.get("/index")
 def index(request: Request, db: Session = Depends(get_db)):
-    folders = db.query(models.Folder).filter(models.Folder.user_id == request.session["user_id"]).all()
 
-    if len(folders) == 0:
-        default_folder = None
-        child_folders = []
-
-    else:
-        default_folder = folders[0]
-
-        child_folders = (
-            db.query(models.Folder).filter(models.Folder.parent_id == default_folder.id).all()
+    root_folders = (
+        db.query(models.Folder)
+        .filter(
+            models.Folder.user_id == request.session["user_id"],
+            models.Folder.parent_id == None
         )
+        .all()
+    )
 
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
-            "default_folder": default_folder,
-            "child_folders": child_folders,
+            "root_folders": root_folders
         }
     )
 
