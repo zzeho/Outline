@@ -6,35 +6,79 @@
 
     <p>You are logged in as {{ request.session.get("username") }}</p>
 
-    {% if default_folder == None %}
-
-        <a href="/new_folder" class="folder-card placeholder-card">
-            <h2>Create new folder</h2>
-            <p>Example: Year 1</p>
-        </a>
-
+    {% if current_folder %}
+        <h1>{{ current_folder.name }}</h1>
     {% else %}
+        <h1>Your folders</h1>
+    {% endif %}
 
-        <h2>{{ default_folder.name }}</h2>
-        <p>Showing folders inside this folder.</p>
+    <div class="folder-grid">
+        {% for folder in folders %}
+            <div class="folder-card">
+                
+                <div class="folder-card-content">
 
-        <div class="folder-grid">
+                    <a href="/folders/{{ folder.id }}" class="folder-card-link">
+                        <h2>{{ folder.name }}</h2>
+                    </a>
 
-            {% for folder in child_folders %}
+                    <form
+                        action="/folders/{{ folder.id }}/rename"
+                        method="post"
+                        class="rename-form"
+                    >
+                        <input
+                            type="text"
+                            name="name"
+                            value="{{ folder.name }}"
+                        >
 
-                <a href="/folders/{{ folder.id }}" class="folder-card">
-                    <h2>{{ folder.name }}</h2>
-                </a>
+                        <button type="submit">
+                            Save
+                        </button>
+                    </form>
 
-            {% endfor %}
+                </div>
 
-        </div>
+                <details class="folder-menu">
+                    <summary>⋯</summary>
 
-        <a href="/new_folder/{{ default_folder.id }}" class="create-small-card">
+                        <div class="folder-menu-dropdown">
+
+                            <button
+                                type="button"
+                                class="rename-toggle"
+                                onclick="
+                                    const card = this.closest('.folder-card');
+                                    card.classList.add('renaming');
+                                    this.closest('.folder-menu').removeAttribute('open');
+                                "
+                            >
+                                Rename
+                            </button>
+
+                            <form action="/folders/{{ folder.id }}/delete" method="post">
+                                <button type="submit">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if current_folder %}
+        <a href="/new_folder/{{ current_folder.id }}" class="create-small-card">
             <span>+</span>
-            Create folder inside {{ default_folder.name }}
+            Create folder inside {{ current_folder.name }}
         </a>
-
+    {% else %}
+        <a href="/new_folder" class="create-small-card">
+            <span>+</span>
+            Add root folder
+        </a>
     {% endif %}
 
 {% else %}
