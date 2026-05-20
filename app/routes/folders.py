@@ -144,7 +144,8 @@ def index(request: Request, db: Session = Depends(get_db)):
         {
             "request": request,
             "folders": folders,
-            "current_folder": None
+            "current_folder": None,
+            "notes": []
         }
     )
 
@@ -159,27 +160,43 @@ def my_folders(request: Request, db: Session = Depends(get_db)):
         }
     )
 
-# This function opens one folder and shows the folders inside it using the same index page layout.
+# Explanation: This opens a folder and shows the folders and notes inside it.
 @router.get("/folders/{folder_id}")
 def open_folder(
     folder_id: int,
     request: Request,
     db: Session = Depends(get_db)
 ):
-    current_folder = (
-        db.query(models.Folder).filter(models.Folder.id == folder_id, models.Folder.user_id == request.session["user_id"]).first()
-    )
+    user_id = request.session.get("user_id")
 
-    child_folders = (
-        db.query(models.Folder).filter(models.Folder.parent_id == folder_id).all()
-    )
+    if not user_id:
+        return RedirectResponse(url="/login", status_code=303)
+
+    current_folder = db.query(models.Folder).filter(
+        models.Folder.id == folder_id,
+        models.Folder.user_id == user_id
+    ).first()
+
+    if not current_folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+
+    folders = db.query(models.Folder).filter(
+        models.Folder.parent_id == folder_id,
+        models.Folder.user_id == user_id
+    ).all()
+
+    notes = db.query(models.Note).filter(
+        models.Note.folder_id == folder_id,
+        models.Note.user_id == user_id
+    ).all()
 
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
-            "folders": child_folders,
-            "current_folder": current_folder
+            "current_folder": current_folder,
+            "folders": folders,
+            "notes": notes
         }
     )
 

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="note-editor-page">
+
+    <div class="note-toolbar">
+        <a href="/folders/{{ folder.id }}" class="toolbar-link">Back</a>
+
+        <button type="submit" form="note-form" class="toolbar-button">
+            {% if note %}
+                Save changes
+            {% else %}
+                Create note
+            {% endif %}
+        </button>
+    </div>
+
+    <form 
+        id="note-form" 
+        method="POST" 
+        action="{% if note %}/notes/{{ note.id }}/edit{% else %}/folders/{{ folder.id }}/new_note{% endif %}" 
+        class="note-paper note-template-a4"
+    >
+        <input 
+            type="text" 
+            name="title" 
+            placeholder="Untitled note" 
+            class="note-title-input"
+            value="{% if note %}{{ note.title }}{% endif %}"
+            required
+        >
+
+        <textarea 
+            name="content" 
+            placeholder="Start writing..."
+            class="note-content-input"
+        >{% if note %}{{ note.content }}{% endif %}</textarea>
+    </form>
+
+</div>
+{% endblock %}

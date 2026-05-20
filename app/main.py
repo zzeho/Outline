@@ -6,6 +6,7 @@ from app.routes import auth
 from app import models
 from starlette.middleware.sessions import SessionMiddleware
 from app.routes import auth
+from app.routes import folders, auth, notes
 
 Base.metadata.create_all(bind=engine)
 
@@ -15,7 +16,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.include_router(folders.router)
 app.include_router(auth.router)
-
+app.include_router(notes.router)
 
 @app.get("/")
 def read_root():

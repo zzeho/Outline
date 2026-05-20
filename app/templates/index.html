@@ -1,95 +1,130 @@
 {% extends "base.html" %}
 
 {% block content %}
-
-{% if request.session.get("username") %}
-
-    <p>You are logged in as {{ request.session.get("username") }}</p>
+<div class="page-content">
 
     {% if current_folder %}
         <h1>{{ current_folder.name }}</h1>
     {% else %}
-        <h1>Your folders</h1>
+        <h1>Home</h1>
     {% endif %}
 
-    <div class="folder-grid">
-        {% for folder in folders %}
-            <div class="folder-card">
-                
-                <div class="folder-card-content">
+    <div class="content-split">
 
-                    <a href="/folders/{{ folder.id }}" class="folder-card-link">
-                        <h2>{{ folder.name }}</h2>
-                    </a>
+        <section class="folders-column">
+            <h2>Folders</h2>
 
-                    <form
-                        action="/folders/{{ folder.id }}/rename"
-                        method="post"
-                        class="rename-form"
-                    >
-                        <input
-                            type="text"
-                            name="name"
-                            value="{{ folder.name }}"
+            <div class="folder-grid">
+                {% for folder in folders %}
+                    <div class="folder-card">
+
+                        <a href="/folders/{{ folder.id }}" class="folder-card-link">
+                            <div class="folder-card-content">
+                                <h2>{{ folder.name }}</h2>
+                            </div>
+                        </a>
+
+                        <form
+                            action="/folders/{{ folder.id }}/rename"
+                            method="post"
+                            class="rename-form"
                         >
-
-                        <button type="submit">
-                            Save
-                        </button>
-                    </form>
-
-                </div>
-
-                <details class="folder-menu">
-                    <summary>⋯</summary>
-
-                        <div class="folder-menu-dropdown">
-
-                            <button
-                                type="button"
-                                class="rename-toggle"
-                                onclick="
-                                    const card = this.closest('.folder-card');
-                                    card.classList.add('renaming');
-                                    this.closest('.folder-menu').removeAttribute('open');
-                                "
+                            <input
+                                type="text"
+                                name="name"
+                                value="{{ folder.name }}"
                             >
-                                Rename
-                            </button>
 
-                            <form action="/folders/{{ folder.id }}/delete" method="post">
-                                <button type="submit">
-                                    Delete
+                            <button type="submit">
+                                Save
+                            </button>
+                        </form>
+
+                        <details class="folder-menu">
+                            <summary>⋯</summary>
+
+                            <div class="folder-menu-dropdown">
+
+                                <button
+                                    type="button"
+                                    class="rename-toggle"
+                                    onclick="
+                                        const card = this.closest('.folder-card');
+                                        card.classList.add('renaming');
+                                        this.closest('.folder-menu').removeAttribute('open');
+                                    "
+                                >
+                                    Rename
                                 </button>
-                            </form>
+
+                                <form action="/folders/{{ folder.id }}/delete" method="post">
+                                    <button type="submit">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+                        </details>
+
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if current_folder %}
+                <a href="/new_folder/{{ current_folder.id }}" class="create-small-card">
+                    + Create folder inside {{ current_folder.name }}
+                </a>
+            {% else %}
+                <a href="/new_folder" class="create-small-card">
+                    + Create folder
+                </a>
+            {% endif %}
+        </section>
+
+        {% if current_folder %}
+            <section class="notes-column">
+                <h2>Notes</h2>
+
+                <div class="folder-grid">
+                    {% for note in notes %}
+                        <div class="folder-card note-card">
+
+                            <a href="/notes/{{ note.id }}" class="folder-card-link">
+                                <div class="folder-card-content">
+                                    <div>
+                                        <h2>{{ note.title }}</h2>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <details class="folder-menu">
+                                <summary>⋯</summary>
+
+                                <div class="folder-menu-dropdown">
+
+                                    <form action="/notes/{{ note.id }}/delete" method="post">
+                                        <button type="submit">
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </details>
 
                         </div>
+                    {% endfor %}
+                </div>
 
-            </div>
-        {% endfor %}
+                {% if notes|length == 0 %}
+                    <p>No notes yet.</p>
+                {% endif %}
+
+                        <a href="/folders/{{ current_folder.id }}/new_note" class="create-note-button">
+                            + New note in {{ current_folder.name }}
+                        </a>
+            </section>
+        {% endif %}
+
     </div>
-
-    {% if current_folder %}
-        <a href="/new_folder/{{ current_folder.id }}" class="create-small-card">
-            <span>+</span>
-            Create folder inside {{ current_folder.name }}
-        </a>
-    {% else %}
-        <a href="/new_folder" class="create-small-card">
-            <span>+</span>
-            Add root folder
-        </a>
-    {% endif %}
-
-{% else %}
-
-    <h1>Welcome to Outline</h1>
-
-    <p>Please log in or sign up.</p>
-
-    <a href="/login">Log in</a>
-    <a href="/register">Sign up</a>
-
-{% endif %}
-
+</div>
 {% endblock %}

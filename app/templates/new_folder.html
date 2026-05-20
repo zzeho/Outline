@@ -1,13 +1,26 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <h1>New Folder</h1>
+<div class="form-page">
+    <div class="form-card">
+        <h1>New Folder</h1>
 
-    <form action="/create" method="post">
-        <input type="text" name="name" placeholder="Folder name">
+        <form action="/create" method="POST">
+            <input 
+                type="text" 
+                name="name" 
+                placeholder="Folder name" 
+                required
+            >
 
-        <input type="hidden" name="parent_id" value="{{ parent_id }}">
+            <input 
+                type="hidden" 
+                name="parent_id" 
+                value="{{ parent_id }}"
+            >
 
-        <button type="submit">Create folder</button>
-    </form>
+            <button type="submit">Create folder</button>
+        </form>
+    </div>
+</div>
 {% endblock %}
