@@ -1,0 +1,102 @@
+/* # Explanation: Stores the navbar height so sidebar positioning is easier to control. */
+:root {
+    --navbar-height: 50px; /* # Explanation: Sets the height area reserved for the top navbar. */
+    --sidebar-collapsed-width: 80px; /* # Explanation: Sets the width of the sidebar when collapsed. */
+    --sidebar-expanded-width: 260px; /* # Explanation: Sets the width of the sidebar when expanded. */
+}
+
+.recent-sidebar {
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    width: var(--sidebar-collapsed-width);
+    height: calc(100vh - var(--navbar-height));
+    box-sizing: border-box;
+    background-color: #1f1f1f;
+    border-right: 4px solid #430404;
+    padding: 16px 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 0.2s ease;
+    z-index: 10;
+}
+
+.recent-sidebar:hover {
+    width: var(--sidebar-expanded-width);
+}
+
+.recent-sidebar-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-weight: bold;
+    margin-bottom: 22px;
+    padding: 0 8px;
+}
+
+.recent-sidebar-title-full {
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.recent-sidebar:hover .recent-sidebar-title-full {
+    opacity: 1;
+}
+
+.recent-sidebar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.recent-sidebar-note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: white;
+    padding: 6px 8px;
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+}
+
+.recent-sidebar-note:hover {
+    background-color: #333;
+}
+
+.mini-note-icon {
+    min-width: 34px;
+    width: 34px;
+    height: 44px;
+    background-color: white;
+    border: 1px solid #d6d6d6;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    position: relative;
+}
+
+.mini-note-icon::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 12px;
+    height: 2px;
+    background-color: #dcdcdc;
+}
+
+.recent-note-title {
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.recent-sidebar:hover .recent-note-title {
+    opacity: 1;
+}
+
+.page-content.with-sidebar {
+    margin-left: calc(var(--sidebar-collapsed-width) + 32px);
+}

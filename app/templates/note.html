@@ -20,8 +20,8 @@
         method="POST" 
         action="{% if note %}/notes/{{ note.id }}/edit{% else %}/folders/{{ folder.id }}/new_note{% endif %}" 
         class="note-paper note-template-a4"
-    >
-        <input 
+    >    
+    <input 
             type="text" 
             name="title" 
             placeholder="Untitled note" 

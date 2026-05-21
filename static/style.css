@@ -14,12 +14,18 @@ body {
 
 
 .navbar {
-    display: flex;     /* Places left and right sections horizontally */
-    justify-content: space-between;    /* Pushes left side left and right side right */
-    align-items: center;    /* Centers items vertically */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     background-color: #1e1e1e;
-    padding: 18px 32px;    /* Space inside navbar */
-    border-bottom: 2px solid #2d2d2d;    /* Small border line under navbar */
+    padding: 18px 32px;
+    border-bottom: 4px solid #430404;
+    box-sizing: border-box;
 }
 
 
@@ -57,7 +63,13 @@ body {
 
 
 
+
+
+
 /* Home section styling */
+
+
+
 
 
 
@@ -67,7 +79,7 @@ body {
 }
 
 .page-content {
-    padding: 32px;    /* Adds space around the main page content */
+    padding: 90px 40px 40px 40px;    /* Adds space around the main page content */
 }
 
 .folder-grid {
@@ -442,4 +454,93 @@ body {
 .register-link {
     margin-top: 20px;
     text-align: center;
+}
+
+
+
+
+/* Note page */
+
+
+
+
+.note-editor-page {
+    min-height: 100vh;
+    background-color: #f2f2f2;
+    padding: 32px;
+}
+
+.note-toolbar {
+    max-width: 850px;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 auto 18px auto;
+    align-items: center;
+}
+
+.toolbar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background-color: rgb(240, 183, 183);
+    color: black;
+    border: 1px solid black;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.toolbar-button {
+    background-color: azure;
+    color: black;
+    border: 1px solid black;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.toolbar-link:hover, .toolbar-button:hover {
+    opacity: 0.85
+}
+
+.note-paper {
+    max-width: 850px;
+    margin: 0 auto;
+    background-color: white;
+    border: 4px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10);
+    padding: 36px;
+}
+
+.note-template-a4 {
+    min-height: 900px;
+}
+
+.note-title-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+    margin-bottom: 24px;
+    font-size: 32px;
+    font-weight: bold;
+    outline: none;
+    font-family: inherit;
+}
+
+.note-content-input {
+    width: 100%;
+    min-height: 760px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    font-size: 18px;
+    line-height: 1.6;
+    font-family: inherit;
 }
