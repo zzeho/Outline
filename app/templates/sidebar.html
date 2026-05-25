@@ -4,19 +4,15 @@
     </div>
 
     <div class="recent-sidebar-list">
-        <a href="#" class="recent-sidebar-note">
-            <span class="mini-note-icon"></span>
-            <span class="recent-note-title">Example note 1</span>
-        </a>
-
-        <a href="#" class="recent-sidebar-note">
-            <span class="mini-note-icon"></span>
-            <span class="recent-note-title">Example note 2</span>
-        </a>
-
-        <a href="#" class="recent-sidebar-note">
-            <span class="mini-note-icon"></span>
-            <span class="recent-note-title">Example note 3</span>
-        </a>
+        {% if recent_notes %}
+            {% for note in recent_notes %}
+                <a href="/notes/{{ note.id }}" class="recent-sidebar-note">
+                    <span class="mini-note-icon"></span>
+                    <span class="recent-note-title">{{ note.title }}</span>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="recent-empty-text">No recent notes yet.</p>
+        {% endif %}
     </div>
 </aside>

@@ -3,6 +3,7 @@ from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
+from sqlalchemy.sql import func
 
 
 # User database model
@@ -38,12 +39,31 @@ class Content(Base):
 
 class Note(Base):
     __tablename__ = "notes"
+
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
     content = Column(Text, nullable=True)
     note_type = Column(String, default="text")
     file_path = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    font_family = Column(String, default="Arial")
+    font_size = Column(Integer, default=16)
+    text_color = Column(String, default="#000000")
+    background_color = Column(String, default="#ffffff")
+
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
     folder_id = Column(Integer, ForeignKey("folders.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+class NoteBlock(Base):
+    __tablename__ = "note_blocks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    note_id = Column(Integer, ForeignKey("notes.id"), nullable=False)
+    block_type = Column(String, default="text")
+    content = Column(Text, nullable=True)
+    background_color = Column(String, nullable=True)
+    text_color = Column(String, nullable=True)
+    order_index = Column(Integer, nullable=False)

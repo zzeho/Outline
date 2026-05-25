@@ -19,23 +19,215 @@
         id="note-form" 
         method="POST" 
         action="{% if note %}/notes/{{ note.id }}/edit{% else %}/folders/{{ folder.id }}/new_note{% endif %}" 
-        class="note-paper note-template-a4"
-    >    
-    <input 
-            type="text" 
-            name="title" 
-            placeholder="Untitled note" 
-            class="note-title-input"
-            value="{% if note %}{{ note.title }}{% endif %}"
-            required
+        class="note-form"
+    >
+
+        <div class="note-customize-toolbar">
+
+            <div class="customize-field">
+                <label for="font_family">Font</label>
+
+                <select name="font_family" id="font_family">
+                    <option value="Arial" {% if not note or note.font_family == "Arial" %}selected{% endif %}>
+                        Arial
+                    </option>
+
+                    <option value="Georgia" {% if note and note.font_family == "Georgia" %}selected{% endif %}>
+                        Georgia
+                    </option>
+
+                    <option value="Times New Roman" {% if note and note.font_family == "Times New Roman" %}selected{% endif %}>
+                        Times New Roman
+                    </option>
+
+                    <option value="Courier New" {% if note and note.font_family == "Courier New" %}selected{% endif %}>
+                        Courier New
+                    </option>
+
+                    <option value="Verdana" {% if note and note.font_family == "Verdana" %}selected{% endif %}>
+                        Verdana
+                    </option>
+                </select>
+            </div>
+
+            <div class="customize-field">
+                <label for="font_size">Size</label>
+
+                <select name="font_size" id="font_size">
+                    <option value="14" {% if note and note.font_size == 14 %}selected{% endif %}>
+                        14
+                    </option>
+
+                    <option value="16" {% if not note or note.font_size == 16 %}selected{% endif %}>
+                        16
+                    </option>
+
+                    <option value="18" {% if note and note.font_size == 18 %}selected{% endif %}>
+                        18
+                    </option>
+
+                    <option value="20" {% if note and note.font_size == 20 %}selected{% endif %}>
+                        20
+                    </option>
+
+                    <option value="24" {% if note and note.font_size == 24 %}selected{% endif %}>
+                        24
+                    </option>
+
+                    <option value="28" {% if note and note.font_size == 28 %}selected{% endif %}>
+                        28
+                    </option>
+                </select>
+            </div>
+
+            <div class="customize-field">
+                <label for="text_color">Text</label>
+
+                <input 
+                    type="color" 
+                    name="text_color" 
+                    id="text_color"
+                    value="{% if note and note.text_color %}{{ note.text_color }}{% else %}#000000{% endif %}"
+                >
+            </div>
+
+            <div class="customize-field">
+                <label for="background_color">Paper</label>
+
+                <input 
+                    type="color" 
+                    name="background_color" 
+                    id="background_color"
+                    value="{% if note and note.background_color %}{{ note.background_color }}{% else %}#ffffff{% endif %}"
+                >
+            </div>
+
+        </div>
+
+        <div 
+            class="note-paper note-template-a4"
+            style="
+                background-color: {% if note and note.background_color %}{{ note.background_color }}{% else %}#ffffff{% endif %};
+            "
         >
 
-        <textarea 
-            name="content" 
-            placeholder="Start writing..."
-            class="note-content-input"
-        >{% if note %}{{ note.content }}{% endif %}</textarea>
+            <input 
+                type="text" 
+                name="title" 
+                placeholder="Untitled note" 
+                class="note-title-input"
+                value="{% if note %}{{ note.title }}{% endif %}"
+                required
+                style="
+                    font-family: {% if note and note.font_family %}{{ note.font_family }}{% else %}Arial{% endif %};
+                    color: {% if note and note.text_color %}{{ note.text_color }}{% else %}#000000{% endif %};
+                    background-color: transparent;
+                "
+            >
+
+            <input 
+                type="hidden" 
+                name="content" 
+                id="content_hidden_input"
+            >
+
+            <div 
+                id="note_content_editor"
+                class="note-content-input"
+                contenteditable="true"
+                data-placeholder="Start writing..."
+            >
+                {% if note %}{{ note.content | safe }}{% endif %}
+            </div>
+
+        </div>
+
     </form>
 
 </div>
+
+<script>
+    const noteForm = document.querySelector("#note-form");
+    const fontSelect = document.querySelector("#font_family");
+    const sizeSelect = document.querySelector("#font_size");
+    const textColorInput = document.querySelector("#text_color");
+    const backgroundColorInput = document.querySelector("#background_color");
+
+    const notePaper = document.querySelector(".note-paper");
+    const titleInput = document.querySelector(".note-title-input");
+    const editor = document.querySelector("#note_content_editor");
+    const hiddenContentInput = document.querySelector("#content_hidden_input");
+
+    let savedRange = null;
+
+    function saveSelection() {
+        const selection = window.getSelection();
+
+        if (selection.rangeCount > 0) {
+            savedRange = selection.getRangeAt(0);
+        }
+    }
+
+    function restoreSelection() {
+        const selection = window.getSelection();
+
+        if (!savedRange) {
+            return;
+        }
+
+        selection.removeAllRanges();
+        selection.addRange(savedRange);
+    }
+
+    function applyStyleToSelection(styleName, styleValue) {
+        restoreSelection();
+
+        const selection = window.getSelection();
+
+        if (!selection.rangeCount || selection.isCollapsed) {
+            return;
+        }
+
+        const range = selection.getRangeAt(0);
+        const selectedContent = range.extractContents();
+
+        const styledSpan = document.createElement("span");
+        styledSpan.style[styleName] = styleValue;
+        styledSpan.appendChild(selectedContent);
+
+        range.insertNode(styledSpan);
+
+        selection.removeAllRanges();
+    }
+
+    function updateSelectedTextStyle() {
+        applyStyleToSelection("fontFamily", fontSelect.value);
+        applyStyleToSelection("fontSize", sizeSelect.value + "px");
+        applyStyleToSelection("color", textColorInput.value);
+    }
+
+    function updateSelectedBackground() {
+        applyStyleToSelection("backgroundColor", backgroundColorInput.value);
+    }
+
+    function saveEditorContentBeforeSubmit() {
+        hiddenContentInput.value = editor.innerHTML;
+    }
+
+    editor.addEventListener("mouseup", saveSelection);
+    editor.addEventListener("keyup", saveSelection);
+
+    fontSelect.addEventListener("mousedown", saveSelection);
+    sizeSelect.addEventListener("mousedown", saveSelection);
+    textColorInput.addEventListener("mousedown", saveSelection);
+    backgroundColorInput.addEventListener("mousedown", saveSelection);
+
+    fontSelect.addEventListener("change", updateSelectedTextStyle);
+    sizeSelect.addEventListener("change", updateSelectedTextStyle);
+    textColorInput.addEventListener("input", updateSelectedTextStyle);
+    backgroundColorInput.addEventListener("input", updateSelectedBackground);
+
+    noteForm.addEventListener("submit", saveEditorContentBeforeSubmit);
+</script>
+
 {% endblock %}

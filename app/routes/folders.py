@@ -10,6 +10,22 @@ from app import models, schemas
 router = APIRouter(prefix="", tags=["folders"])
 templates = Jinja2Templates(directory="app/templates")
 
+# Sidebar
+def get_recent_notes(request: Request, db: Session):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return []
+
+    return (
+        db.query(models.Note)
+        .filter(models.Note.user_id == user_id)
+        .order_by(models.Note.updated_at.desc())
+        .limit(5)
+        .all()
+    )
+
+
 # Explanation: This opens a database session for each request and closes it afterwards.
 def get_db():
     db = SessionLocal()
@@ -139,24 +155,31 @@ def index(request: Request, db: Session = Depends(get_db)):
             .all()
         )
 
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
             "folders": folders,
             "current_folder": None,
-            "notes": []
+            "notes": [],
+            "recent_notes": recent_notes
         }
     )
 
 @router.get("/folders")
 def my_folders(request: Request, db: Session = Depends(get_db)):
     folders = db.query(models.Folder).filter(models.Folder.user_id == request.session["user_id"]).all()
+
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "folders.html",
         {
             "request": request,
-            "folders": folders
+            "folders": folders,
+            "recent_notes": recent_notes
         }
     )
 
@@ -190,13 +213,16 @@ def open_folder(
         models.Note.user_id == user_id
     ).all()
 
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
             "current_folder": current_folder,
             "folders": folders,
-            "notes": notes
+            "notes": notes,
+            "recent_notes": recent_notes
         }
     )
 
@@ -215,26 +241,37 @@ def create_starter_folders(db: Session, user_id: int):
 
     db.commit()
 
-# Shows the create-folder form and remembers which folder the new folder should belong to.
+# Explanation: Shows the create-folder form for creating a folder inside another folder.
 @router.get("/new_folder/{parent_id}")
 def new_folder(
     request: Request,
     parent_id: int,
+    db: Session = Depends(get_db)
 ):
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "new_folder.html",
         {
             "request": request,
             "parent_id": parent_id,
+            "recent_notes": recent_notes
         }
     )
 
+# Explanation: Shows the create-folder form for creating a root-level folder.
 @router.get("/new_folder")
-def new_folder_root(request: Request):
+def new_folder_root(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "new_folder.html",
         {
             "request": request,
             "parent_id": "",
+            "recent_notes": recent_notes
         }
     )

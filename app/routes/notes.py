@@ -11,6 +11,20 @@ router = APIRouter()
 
 templates = Jinja2Templates(directory="app/templates")
 
+# Explanation: Gets the notes with the newest update time for the logged-in user.
+def get_recent_notes(request: Request, db: Session):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return []
+
+    return (
+        db.query(models.Note)
+        .filter(models.Note.user_id == user_id)
+        .order_by(models.Note.updated_at.desc())
+        .limit(5)
+        .all()
+    )
 
 # Explanation: This opens the note.html page for creating a new note inside a specific folder.
 @router.get("/folders/{folder_id}/new_note")
@@ -32,25 +46,33 @@ def new_note_page(
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
 
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "note.html",
         {
             "request": request,
             "folder": folder,
-            "note": None
+            "note": None,
+            "recent_notes": recent_notes
         }
     )
 
 
-# Explanation: This saves a new note to the database.
+# Explanation: This saves a new note to the database with its customization settings.
 @router.post("/folders/{folder_id}/new_note")
 def create_note(
     folder_id: int,
     request: Request,
     title: str = Form(...),
     content: str = Form(""),
+    font_family: str = Form("Arial"),
+    font_size: int = Form(16),
+    text_color: str = Form("#000000"),
+    background_color: str = Form("#ffffff"),
     db: Session = Depends(get_db)
 ):
+
     user_id = request.session.get("user_id")
 
     if not user_id:
@@ -68,7 +90,11 @@ def create_note(
         title=title,
         content=content,
         folder_id=folder_id,
-        user_id=user_id
+        user_id=user_id,
+        font_family=font_family,
+        font_size=font_size,
+        text_color=text_color,
+        background_color=background_color
     )
 
     db.add(new_note)
@@ -106,25 +132,33 @@ def view_note(
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
 
+    recent_notes = get_recent_notes(request, db)
+
     return templates.TemplateResponse(
         "note.html",
         {
             "request": request,
             "folder": folder,
-            "note": note
+            "note": note,
+            "recent_notes": recent_notes
         }
     )
 
 
-# Explanation: This updates an existing note after pressing save.
+# Explanation: This updates an existing note and saves its customization settings.
 @router.post("/notes/{note_id}/edit")
 def update_note(
     note_id: int,
     request: Request,
     title: str = Form(...),
     content: str = Form(""),
+    font_family: str = Form("Arial"),
+    font_size: int = Form(16),
+    text_color: str = Form("#000000"),
+    background_color: str = Form("#ffffff"),
     db: Session = Depends(get_db)
 ):
+
     user_id = request.session.get("user_id")
 
     if not user_id:
@@ -140,6 +174,10 @@ def update_note(
 
     note.title = title
     note.content = content
+    note.font_family = font_family
+    note.font_size = font_size
+    note.text_color = text_color
+    note.background_color = background_color
 
     db.commit()
     db.refresh(note)

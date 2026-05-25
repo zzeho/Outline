@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+<p>You are logged in as {{ request.session.get("username") }}</p>
 <div class="page-content">
 
     {% if current_folder %}

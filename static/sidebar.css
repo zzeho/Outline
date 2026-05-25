@@ -1,8 +1,7 @@
-/* # Explanation: Stores the navbar height so sidebar positioning is easier to control. */
 :root {
-    --navbar-height: 50px; /* # Explanation: Sets the height area reserved for the top navbar. */
-    --sidebar-collapsed-width: 80px; /* # Explanation: Sets the width of the sidebar when collapsed. */
-    --sidebar-expanded-width: 260px; /* # Explanation: Sets the width of the sidebar when expanded. */
+    --navbar-height: 50px;
+    --sidebar-collapsed-width: 80px;
+    --sidebar-expanded-width: 260px;
 }
 
 .recent-sidebar {
@@ -13,7 +12,7 @@
     height: calc(100vh - var(--navbar-height));
     box-sizing: border-box;
     background-color: #1f1f1f;
-    border-right: 4px solid #430404;
+    border-right: 4px solid #6a82ff;
     padding: 16px 10px;
     overflow-x: hidden;
     overflow-y: auto;
@@ -39,6 +38,7 @@
     white-space: nowrap;
     opacity: 0;
     transition: opacity 0.2s ease;
+    cursor: default;
 }
 
 .recent-sidebar:hover .recent-sidebar-title-full {
@@ -75,6 +75,7 @@
     border-radius: 5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
     position: relative;
+    flex-shrink: 0;
 }
 
 .mini-note-icon::after {
@@ -91,9 +92,24 @@
     white-space: nowrap;
     opacity: 0;
     transition: opacity 0.2s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .recent-sidebar:hover .recent-note-title {
+    opacity: 1;
+}
+
+.recent-empty-text {
+    color: #cccccc;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+    padding: 0 8px;
+}
+
+.recent-sidebar:hover .recent-empty-text {
     opacity: 1;
 }
 
