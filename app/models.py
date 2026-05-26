@@ -28,6 +28,7 @@ class Folder(Base):
     name = Column(String, nullable=False)
     parent_id = Column(Integer, ForeignKey("folders.id"), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    image_url = Column(String, nullable=True)
 
 class Content(Base):
     __tablename__ = "contents"

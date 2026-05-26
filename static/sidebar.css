@@ -20,8 +20,31 @@
     z-index: 10;
 }
 
-.recent-sidebar:hover {
+.recent-sidebar.sidebar-open {
     width: var(--sidebar-expanded-width);
+}
+
+.sidebar-toggle-button {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: transparent;
+    color: white;
+    border: none;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 10px;
+    padding: 0;
+}
+
+.sidebar-toggle-button:hover {
+    background-color: #333;
+    border-radius: 10px;
 }
 
 .recent-sidebar-title {
@@ -41,7 +64,9 @@
     cursor: default;
 }
 
-.recent-sidebar:hover .recent-sidebar-title-full {
+.recent-sidebar.sidebar-open .recent-sidebar-title-full {
+    margin-left: auto;
+    margin-right: auto;
     opacity: 1;
 }
 
@@ -90,27 +115,19 @@
 
 .recent-note-title {
     white-space: nowrap;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.2s ease;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.recent-sidebar:hover .recent-note-title {
-    opacity: 1;
-}
-
 .recent-empty-text {
     color: #cccccc;
     font-size: 13px;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.2s ease;
     white-space: nowrap;
     padding: 0 8px;
-}
-
-.recent-sidebar:hover .recent-empty-text {
-    opacity: 1;
 }
 
 .page-content.with-sidebar {

@@ -33,5 +33,14 @@
         {% endblock %}
     </main>
 
+    <script>
+        const sidebar = document.querySelector("#recentSidebar");
+        const sidebarToggleButton = document.querySelector("#sidebarToggleButton");
+
+        sidebarToggleButton.addEventListener("click", function () {
+            sidebar.classList.toggle("sidebar-open");
+        });
+    </script>
+
 </body>
 </html>

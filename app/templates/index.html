@@ -2,6 +2,7 @@
 
 {% block content %}
 <p>You are logged in as {{ request.session.get("username") }}</p>
+
 <div class="page-content">
 
     {% if current_folder %}
@@ -10,35 +11,70 @@
         <h1>Home</h1>
     {% endif %}
 
-    <div class="content-split">
+    <div class="content-split {% if not current_folder %}home-layout{% endif %}">
 
         <section class="folders-column">
-            <h2>Folders</h2>
+
+            {% if current_folder %}
+                <h2>Folders</h2>
+            {% endif %}
 
             <div class="folder-grid">
                 {% for folder in folders %}
                     <div class="folder-card">
 
                         <a href="/folders/{{ folder.id }}" class="folder-card-link">
+
+                            <img
+                                class="folder-card-image"
+                                src="{{ folder.image_url if folder.image_url else '/static/images/default-folder.png' }}"
+                                alt="Folder picture"
+                            >
+
                             <div class="folder-card-content">
                                 <h2>{{ folder.name }}</h2>
                             </div>
+
                         </a>
 
                         <form
-                            action="/folders/{{ folder.id }}/rename"
+                            action="/folders/{{ folder.id }}/edit"
                             method="post"
-                            class="rename-form"
+                            class="edit-folder-form"
+                            enctype="multipart/form-data"
                         >
+                            <label>
+                                Folder name
+                            </label>
+
                             <input
                                 type="text"
                                 name="name"
                                 value="{{ folder.name }}"
                             >
 
-                            <button type="submit">
-                                Save
-                            </button>
+                            <label>
+                                Folder image
+                            </label>
+
+                            <input
+                                type="file"
+                                name="image_file"
+                                accept="image/*"
+                            >
+
+                            <div class="edit-folder-actions">
+                                <button type="submit">
+                                    Save
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onclick="this.closest('.folder-card').classList.remove('editing-folder');"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
                         </form>
 
                         <details class="folder-menu">
@@ -48,14 +84,14 @@
 
                                 <button
                                     type="button"
-                                    class="rename-toggle"
+                                    class="edit-folder-toggle"
                                     onclick="
                                         const card = this.closest('.folder-card');
-                                        card.classList.add('renaming');
+                                        card.classList.add('editing-folder');
                                         this.closest('.folder-menu').removeAttribute('open');
                                     "
                                 >
-                                    Rename
+                                    Edit folder
                                 </button>
 
                                 <form action="/folders/{{ folder.id }}/delete" method="post">
@@ -80,6 +116,7 @@
                     + Create folder
                 </a>
             {% endif %}
+
         </section>
 
         {% if current_folder %}
@@ -120,9 +157,10 @@
                     <p>No notes yet.</p>
                 {% endif %}
 
-                        <a href="/folders/{{ current_folder.id }}/new_note" class="create-note-button">
-                            + New note in {{ current_folder.name }}
-                        </a>
+                <a href="/folders/{{ current_folder.id }}/new_note" class="create-note-button">
+                    + New note in {{ current_folder.name }}
+                </a>
+
             </section>
         {% endif %}
 

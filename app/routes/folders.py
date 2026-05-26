@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Form
+from fastapi import APIRouter, Depends, HTTPException, Request, Form, File, UploadFile
 from sqlalchemy.orm import Session
 from typing import List
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-
+import os
+import shutil
 from app.database import SessionLocal
 from app import models, schemas
 
@@ -40,6 +41,7 @@ def create_folder_form(
     request: Request,
     name: str = Form(...),
     parent_id: str = Form(""),
+    image_url: str = Form(None),
     db: Session = Depends(get_db)
 ):
     if "user_id" not in request.session:
@@ -55,6 +57,7 @@ def create_folder_form(
     new_folder = models.Folder(
         name=name,
         parent_id=parent_id,
+        image_url=image_url,
         user_id=user_id
     )
     db.add(new_folder)
@@ -75,12 +78,13 @@ def get_folders(request: Request, db: Session = Depends(get_db)):
 
     return db.query(models.Folder).filter(models.Folder.user_id == user_id).all()
 
-# Explanation: This updates a folder name from a normal HTML form.
-@router.post("/folders/{folder_id}/rename")
-def update_folder(
+# Explanation: This updates a folder name and saves an uploaded folder image if the user selected one.
+@router.post("/folders/{folder_id}/edit")
+def edit_folder(
     folder_id: int,
     request: Request,
     name: str = Form(...),
+    image_file: UploadFile = File(None),
     db: Session = Depends(get_db)
 ):
     folder_to_update = (
@@ -96,6 +100,17 @@ def update_folder(
         raise HTTPException(status_code=404, detail="Folder not found")
 
     folder_to_update.name = name
+
+    if image_file and image_file.filename:
+        upload_folder = "static/uploads"
+        os.makedirs(upload_folder, exist_ok=True)
+
+        file_path = os.path.join(upload_folder, image_file.filename)
+
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(image_file.file, buffer)
+
+        folder_to_update.image_url = f"/static/uploads/{image_file.filename}"
 
     db.commit()
 
