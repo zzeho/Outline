@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, Request, Form, HTTPException
+from pydantic import BaseModel
+from typing import Optional
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -10,6 +12,15 @@ from app.database import get_db
 router = APIRouter()
 
 templates = Jinja2Templates(directory="app/templates")
+
+# Explanation: This describes the note data that JavaScript sends during auto-save.
+class NoteAutoSave(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    font_family: Optional[str] = None
+    font_size: Optional[int] = None
+    text_color: Optional[str] = None
+    background_color: Optional[str] = None
 
 # Explanation: Gets the notes with the newest update time for the logged-in user.
 def get_recent_notes(request: Request, db: Session):
@@ -183,6 +194,50 @@ def update_note(
     db.refresh(note)
 
     return RedirectResponse(url=f"/notes/{note.id}", status_code=303)
+
+# Explanation: This saves an existing note automatically when the user types or changes styling.
+@router.post("/notes/{note_id}/autosave")
+def autosave_note(
+    note_id: int,
+    data: NoteAutoSave,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    note = db.query(models.Note).filter(
+        models.Note.id == note_id,
+        models.Note.user_id == user_id
+    ).first()
+
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    if data.title is not None:
+        note.title = data.title
+
+    if data.content is not None:
+        note.content = data.content
+
+    if data.font_family is not None:
+        note.font_family = data.font_family
+
+    if data.font_size is not None:
+        note.font_size = data.font_size
+
+    if data.text_color is not None:
+        note.text_color = data.text_color
+
+    if data.background_color is not None:
+        note.background_color = data.background_color
+
+    db.commit()
+    db.refresh(note)
+
+    return {"message": "saved"}
 
 # Explanation: This deletes a note and redirects back to the folder that contained it.
 @router.post("/notes/{note_id}/delete")

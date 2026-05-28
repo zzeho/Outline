@@ -6,6 +6,10 @@
     <div class="note-toolbar">
         <a href="/folders/{{ folder.id }}" class="toolbar-link">Back</a>
 
+        {% if note %}
+            <span id="autosave-status">Saved</span>
+        {% endif %}
+
         <button type="submit" form="note-form" class="toolbar-button">
             {% if note %}
                 Save changes
@@ -48,6 +52,9 @@
                         Verdana
                     </option>
                 </select>
+                    <button type="button" id="normalButton">N</button>
+                    <button type="button" id="boldButton">B</button>
+                    <button type="button" id="lightButton">L</button>
             </div>
 
             <div class="customize-field">
@@ -152,6 +159,9 @@
     const sizeSelect = document.querySelector("#font_size");
     const textColorInput = document.querySelector("#text_color");
     const backgroundColorInput = document.querySelector("#background_color");
+    const normalButton = document.querySelector("#normalButton");
+    const boldButton = document.querySelector("#boldButton");
+    const lightButton = document.querySelector("#lightButton");
 
     const notePaper = document.querySelector(".note-paper");
     const titleInput = document.querySelector(".note-title-input");
@@ -200,6 +210,38 @@
         selection.removeAllRanges();
     }
 
+    function applyFontWeightToSelection(fontWeightValue) {
+        restoreSelection();
+
+        const selection = window.getSelection();
+
+        if (!selection.rangeCount || selection.isCollapsed) {
+            editor.focus();
+            document.execCommand("fontName", false, fontSelect.value);
+
+            const temporarySpan = document.createElement("span");
+            temporarySpan.style.fontWeight = fontWeightValue;
+
+            return;
+        }
+
+        const range = selection.getRangeAt(0);
+        const selectedContent = range.extractContents();
+
+        const styledSpan = document.createElement("span");
+        styledSpan.style.fontWeight = fontWeightValue;
+        styledSpan.appendChild(selectedContent);
+
+        range.insertNode(styledSpan);
+
+        selection.removeAllRanges();
+        saveEditorContentBeforeSubmit();
+
+        if (typeof scheduleAutosave === "function") {
+            scheduleAutosave();
+        }
+    }
+
     function updateSelectedTextStyle() {
         applyStyleToSelection("fontFamily", fontSelect.value);
         applyStyleToSelection("fontSize", sizeSelect.value + "px");
@@ -227,7 +269,92 @@
     textColorInput.addEventListener("input", updateSelectedTextStyle);
     backgroundColorInput.addEventListener("input", updateSelectedBackground);
 
+    normalButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
+    });
+
+    boldButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
+    });
+
+    lightButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
+    });
+
+    normalButton.addEventListener("click", function () {
+        applyFontWeightToSelection("normal");
+    });
+
+    boldButton.addEventListener("click", function () {
+        applyFontWeightToSelection("bold");
+    });
+
+    lightButton.addEventListener("click", function () {
+        applyFontWeightToSelection("300");
+    });
+
     noteForm.addEventListener("submit", saveEditorContentBeforeSubmit);
+
+    {% if note %}
+        const noteId = "{{ note.id }}";
+        const autosaveStatus = document.querySelector("#autosave-status");
+
+        let autosaveTimer;
+
+        function scheduleAutosave() {
+            autosaveStatus.textContent = "Saving...";
+
+            clearTimeout(autosaveTimer);
+
+            autosaveTimer = setTimeout(function () {
+                autosaveNote();
+            }, 1000);
+        }
+
+        function autosaveNote() {
+            const data = {
+                title: titleInput.value,
+                content: editor.innerHTML,
+                font_family: fontSelect.value,
+                font_size: sizeSelect.value,
+                text_color: textColorInput.value,
+                background_color: backgroundColorInput.value
+            };
+
+            fetch(`/notes/${noteId}/autosave`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("Auto-save failed");
+                }
+
+                return response.json();
+            })
+            .then(function () {
+                autosaveStatus.textContent = "Saved";
+            })
+            .catch(function () {
+                autosaveStatus.textContent = "Could not save";
+            });
+        }
+
+        titleInput.addEventListener("input", scheduleAutosave);
+        editor.addEventListener("input", scheduleAutosave);
+
+        fontSelect.addEventListener("change", scheduleAutosave);
+        sizeSelect.addEventListener("change", scheduleAutosave);
+        textColorInput.addEventListener("input", scheduleAutosave);
+        backgroundColorInput.addEventListener("input", scheduleAutosave);
+    {% endif %}
+
 </script>
 
 {% endblock %}
