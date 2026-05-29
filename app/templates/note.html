@@ -52,39 +52,56 @@
                         Verdana
                     </option>
                 </select>
-                    <button type="button" id="normalButton">N</button>
-                    <button type="button" id="boldButton">B</button>
-                    <button type="button" id="lightButton">L</button>
             </div>
 
             <div class="customize-field">
                 <label for="font_size">Size</label>
 
-                <select name="font_size" id="font_size">
-                    <option value="14" {% if note and note.font_size == 14 %}selected{% endif %}>
-                        14
-                    </option>
+                <div class="font-size-control">
+                    <button type="button" id="decreaseFontSize" class="font-size-button">−</button>
 
-                    <option value="16" {% if not note or note.font_size == 16 %}selected{% endif %}>
-                        16
-                    </option>
+                    <input
+                        type="number"
+                        name="font_size"
+                        id="font_size"
+                        min="8"
+                        max="96"
+                        step="1"
+                        value="{% if note and note.font_size %}{{ note.font_size }}{% else %}16{% endif %}"
+                    >
 
-                    <option value="18" {% if note and note.font_size == 18 %}selected{% endif %}>
-                        18
-                    </option>
+                    <button type="button" id="increaseFontSize" class="font-size-button">+</button>
 
-                    <option value="20" {% if note and note.font_size == 20 %}selected{% endif %}>
-                        20
-                    </option>
+                    <select id="font_size_options">
+                        <option value="">Choose</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="14">14</option>
+                        <option value="18">18</option>
+                        <option value="24">24</option>
+                        <option value="30">30</option>
+                        <option value="36">36</option>
+                        <option value="48">48</option>
+                        <option value="60">60</option>
+                        <option value="72">72</option>
+                        <option value="96">96</option>
+                    </select>
 
-                    <option value="24" {% if note and note.font_size == 24 %}selected{% endif %}>
-                        24
-                    </option>
+                </div>
+                    <button type="button" id="boldButton" class="format-button">
+                        <strong>B</strong>
+                    </button>
 
-                    <option value="28" {% if note and note.font_size == 28 %}selected{% endif %}>
-                        28
-                    </option>
-                </select>
+                    <button type="button" id="italicButton" class="format-button">
+                        <em>I</em>
+                    </button>
+
+                    <button type="button" id="underlineButton" class="format-button">
+                        <u>U</u>
+                    </button>
             </div>
 
             <div class="customize-field">
@@ -156,12 +173,15 @@
 <script>
     const noteForm = document.querySelector("#note-form");
     const fontSelect = document.querySelector("#font_family");
-    const sizeSelect = document.querySelector("#font_size");
+    const sizeInput = document.querySelector("#font_size");
+    const sizeOptions = document.querySelector("#font_size_options");
+    const decreaseFontSizeButton = document.querySelector("#decreaseFontSize");
+    const increaseFontSizeButton = document.querySelector("#increaseFontSize");
     const textColorInput = document.querySelector("#text_color");
     const backgroundColorInput = document.querySelector("#background_color");
-    const normalButton = document.querySelector("#normalButton");
     const boldButton = document.querySelector("#boldButton");
-    const lightButton = document.querySelector("#lightButton");
+    const italicButton = document.querySelector("#italicButton");
+    const underlineButton = document.querySelector("#underlineButton");
 
     const notePaper = document.querySelector(".note-paper");
     const titleInput = document.querySelector(".note-title-input");
@@ -210,43 +230,126 @@
         selection.removeAllRanges();
     }
 
-    function applyFontWeightToSelection(fontWeightValue) {
+    let boldIsActive = false;
+    let italicIsActive = false;
+    let underlineIsActive = false;
+
+    function updateFormatButtonStates() {
+        boldButton.classList.toggle("active", boldIsActive);
+        italicButton.classList.toggle("active", italicIsActive);
+        underlineButton.classList.toggle("active", underlineIsActive);
+    }
+
+    function toggleEditorCommand(commandName) {
         restoreSelection();
 
-        const selection = window.getSelection();
+        editor.focus();
 
-        if (!selection.rangeCount || selection.isCollapsed) {
-            editor.focus();
-            document.execCommand("fontName", false, fontSelect.value);
-
-            const temporarySpan = document.createElement("span");
-            temporarySpan.style.fontWeight = fontWeightValue;
-
-            return;
+        if (commandName === "bold") {
+            boldIsActive = !boldIsActive;
         }
 
-        const range = selection.getRangeAt(0);
-        const selectedContent = range.extractContents();
+        if (commandName === "italic") {
+            italicIsActive = !italicIsActive;
+        }
 
-        const styledSpan = document.createElement("span");
-        styledSpan.style.fontWeight = fontWeightValue;
-        styledSpan.appendChild(selectedContent);
+        if (commandName === "underline") {
+            underlineIsActive = !underlineIsActive;
+        }
 
-        range.insertNode(styledSpan);
+        document.execCommand(commandName, false, null);
 
-        selection.removeAllRanges();
+        saveSelection();
         saveEditorContentBeforeSubmit();
+        updateFormatButtonStates();
 
         if (typeof scheduleAutosave === "function") {
             scheduleAutosave();
         }
     }
 
+    function getCleanFontSize() {
+        let fontSize = parseInt(sizeInput.value);
+
+        if (Number.isNaN(fontSize)) {
+            fontSize = 16;
+        }
+
+        if (fontSize < 8) {
+            fontSize = 8;
+        }
+
+        if (fontSize > 96) {
+            fontSize = 96;
+        }
+
+        sizeInput.value = fontSize;
+
+        return fontSize;
+    }
+
     function updateSelectedTextStyle() {
         applyStyleToSelection("fontFamily", fontSelect.value);
-        applyStyleToSelection("fontSize", sizeSelect.value + "px");
+        applyStyleToSelection("fontSize", getCleanFontSize() + "px");
         applyStyleToSelection("color", textColorInput.value);
     }
+
+    function changeFontSize(amount) {
+        let fontSize = getCleanFontSize();
+
+        fontSize = fontSize + amount;
+
+        if (fontSize < 8) {
+            fontSize = 8;
+        }
+
+        if (fontSize > 96) {
+            fontSize = 96;
+        }
+
+        sizeInput.value = fontSize;
+
+        updateSelectedTextStyle();
+
+        if (typeof scheduleAutosave === "function") {
+            scheduleAutosave();
+        }
+    }
+
+    decreaseFontSizeButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
+    });
+
+    increaseFontSizeButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
+    });
+
+    sizeOptions.addEventListener("mousedown", saveSelection);
+
+    decreaseFontSizeButton.addEventListener("click", function () {
+        changeFontSize(-1);
+    });
+
+    increaseFontSizeButton.addEventListener("click", function () {
+        changeFontSize(1);
+    });
+
+    sizeOptions.addEventListener("change", function () {
+        if (sizeOptions.value === "") {
+            return;
+        }
+
+        sizeInput.value = sizeOptions.value;
+        updateSelectedTextStyle();
+
+        if (typeof scheduleAutosave === "function") {
+            scheduleAutosave();
+        }
+
+        sizeOptions.value = "";
+    });
 
     function updateSelectedBackground() {
         applyStyleToSelection("backgroundColor", backgroundColorInput.value);
@@ -256,44 +359,192 @@
         hiddenContentInput.value = editor.innerHTML;
     }
 
+    function getClosestListItem() {
+        let currentNode = window.getSelection().anchorNode;
+
+        if (!currentNode) {
+            return null;
+        }
+
+        if (currentNode.nodeType === Node.TEXT_NODE) {
+            currentNode = currentNode.parentElement;
+        }
+
+        return currentNode.closest("li");
+    }
+
+    function isListItemEmpty(listItem) {
+        if (!listItem) {
+            return false;
+        }
+
+        return listItem.textContent.trim() === "";
+    }
+
+    function moveCursorAfterElement(element) {
+        const range = document.createRange();
+        const selection = window.getSelection();
+
+        range.setStartAfter(element);
+        range.collapse(true);
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    function exitEmptyListItem() {
+        const listItem = getClosestListItem();
+
+        if (!isListItemEmpty(listItem)) {
+            return false;
+        }
+
+        const list = listItem.parentElement;
+        const paragraph = document.createElement("div");
+
+        paragraph.innerHTML = "<br>";
+
+        list.parentNode.insertBefore(paragraph, list.nextSibling);
+        list.removeChild(listItem);
+
+        if (list.children.length === 0) {
+            list.remove();
+        }
+
+        moveCursorAfterElement(paragraph);
+
+        return true;
+    }
+
+    function handleBackspaceFromEmptyListItem(event) {
+        if (event.key !== "Backspace") {
+            return;
+        }
+
+        const listItem = getClosestListItem();
+
+        if (!isListItemEmpty(listItem)) {
+            return;
+        }
+
+        event.preventDefault();
+
+        exitEmptyListItem();
+        runAutosaveIfPossible();
+    }
+
+    function handleAutomaticListShortcut(event) {
+        if (event.key !== " ") {
+            return;
+        }
+
+        const selection = window.getSelection();
+
+        if (!selection.rangeCount) {
+            return;
+        }
+
+        const range = selection.getRangeAt(0);
+
+        if (!range.collapsed) {
+            return;
+        }
+
+        const textNode = selection.anchorNode;
+
+        if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+            return;
+        }
+
+        const textBeforeCursor = textNode.textContent.slice(0, selection.anchorOffset);
+        const currentLineText = textBeforeCursor.split("\n").pop();
+
+        if (currentLineText !== "*" && currentLineText !== "-") {
+            return;
+        }
+
+        event.preventDefault();
+
+        const markerStart = selection.anchorOffset - currentLineText.length;
+        const markerEnd = selection.anchorOffset;
+
+        const markerRange = document.createRange();
+        markerRange.setStart(textNode, markerStart);
+        markerRange.setEnd(textNode, markerEnd);
+        markerRange.deleteContents();
+
+        const currentListItem = getClosestListItem();
+
+        if (currentListItem) {
+            if (currentLineText === "-") {
+                currentListItem.classList.add("dash-list-item");
+            }
+
+            if (currentLineText === "*") {
+                currentListItem.classList.remove("dash-list-item");
+            }
+
+            runAutosaveIfPossible();
+            return;
+        }
+
+        editor.focus();
+
+        document.execCommand("insertUnorderedList", false, null);
+
+        const newListItem = getClosestListItem();
+
+        if (newListItem && currentLineText === "-") {
+            newListItem.classList.add("dash-list-item");
+        }
+
+        if (newListItem && currentLineText === "*") {
+            newListItem.classList.remove("dash-list-item");
+        }
+
+        runAutosaveIfPossible();
+    }
+
     editor.addEventListener("mouseup", saveSelection);
     editor.addEventListener("keyup", saveSelection);
+    editor.addEventListener("keydown", handleAutomaticListShortcut);
+    editor.addEventListener("keydown", handleBackspaceFromEmptyListItem);
 
     fontSelect.addEventListener("mousedown", saveSelection);
-    sizeSelect.addEventListener("mousedown", saveSelection);
+    sizeInput.addEventListener("mousedown", saveSelection);
     textColorInput.addEventListener("mousedown", saveSelection);
     backgroundColorInput.addEventListener("mousedown", saveSelection);
 
     fontSelect.addEventListener("change", updateSelectedTextStyle);
-    sizeSelect.addEventListener("change", updateSelectedTextStyle);
+    sizeInput.addEventListener("input", updateSelectedTextStyle);
     textColorInput.addEventListener("input", updateSelectedTextStyle);
     backgroundColorInput.addEventListener("input", updateSelectedBackground);
-
-    normalButton.addEventListener("mousedown", function (event) {
-        event.preventDefault();
-        saveSelection();
-    });
 
     boldButton.addEventListener("mousedown", function (event) {
         event.preventDefault();
         saveSelection();
     });
 
-    lightButton.addEventListener("mousedown", function (event) {
+    italicButton.addEventListener("mousedown", function (event) {
         event.preventDefault();
         saveSelection();
     });
 
-    normalButton.addEventListener("click", function () {
-        applyFontWeightToSelection("normal");
+    underlineButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        saveSelection();
     });
 
     boldButton.addEventListener("click", function () {
-        applyFontWeightToSelection("bold");
+        toggleEditorCommand("bold");
     });
 
-    lightButton.addEventListener("click", function () {
-        applyFontWeightToSelection("300");
+    italicButton.addEventListener("click", function () {
+        toggleEditorCommand("italic");
+    });
+
+    underlineButton.addEventListener("click", function () {
+        toggleEditorCommand("underline");
     });
 
     noteForm.addEventListener("submit", saveEditorContentBeforeSubmit);
@@ -319,7 +570,7 @@
                 title: titleInput.value,
                 content: editor.innerHTML,
                 font_family: fontSelect.value,
-                font_size: sizeSelect.value,
+                font_size: sizeInput.value,
                 text_color: textColorInput.value,
                 background_color: backgroundColorInput.value
             };
@@ -350,7 +601,7 @@
         editor.addEventListener("input", scheduleAutosave);
 
         fontSelect.addEventListener("change", scheduleAutosave);
-        sizeSelect.addEventListener("change", scheduleAutosave);
+        sizeInput.addEventListener("change", scheduleAutosave);
         textColorInput.addEventListener("input", scheduleAutosave);
         backgroundColorInput.addEventListener("input", scheduleAutosave);
     {% endif %}

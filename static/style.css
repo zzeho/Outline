@@ -319,7 +319,8 @@ body {
 
 .note-card {
     min-height: 200px;
-    max-width: 100px;
+    width: 260px;
+    max-width: 100%;
     border-radius: 8px;
     border-left: 14px solid #1e1e1e;
     padding: 28px 28px 28px 34px;
@@ -356,8 +357,8 @@ body {
     margin-top: 0;
     margin-bottom: 24px;
     max-width: 100%;
-    overflow-wrap: anywhere;
-    word-break: break-word;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .note-card p {
@@ -545,7 +546,11 @@ body {
 
 
 
+
+
 /* Note page */
+
+
 
 
 
@@ -678,6 +683,92 @@ body {
 #background_color {
     border: 1px solid black;
     border-radius: 8px;
+}
+
+.format-button {
+    padding: 4px 8px;
+    border: 1px solid black;
+    border-radius: 5px;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.format-button.active {
+    background-color: #1e1e1e;
+    color: white;
+    border-color: #1e1e1e;
+}
+
+.font-size-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.font-size-button {
+    width: 28px;
+    height: 32px;
+    border: 1px solid black;
+    border-radius: 6px;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.font-size-button:hover {
+    background-color: #eeeeee;
+}
+
+#font_size {
+    width: 52px;
+    height: 32px;
+    padding: 4px;
+    border: 1px solid black;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#font_size_options {
+    height: 32px;
+    border: 1px solid black;
+    border-radius: 6px;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+}
+
+.note-content-input ul {
+    margin-top: 8px; /* # Explanation: Adds spacing above bullet lists inside the note editor. */
+    margin-bottom: 8px; /* # Explanation: Adds spacing below bullet lists inside the note editor. */
+    padding-left: 28px; /* # Explanation: Indents lists so bullets are not stuck to the left edge. */
+}
+
+.note-content-input li {
+    margin-bottom: 4px; /* # Explanation: Adds small spacing between list items. */
+}
+
+.note-content-input ul {
+    margin-top: 8px; /* # Explanation: Adds space above lists inside the editor. */
+    margin-bottom: 8px; /* # Explanation: Adds space below lists inside the editor. */
+    padding-left: 28px; /* # Explanation: Indents list items away from the left edge. */
+}
+
+.note-content-input li {
+    margin-bottom: 4px; /* # Explanation: Adds small spacing between list items. */
+}
+
+.note-content-input li.dash-list-item {
+    list-style-type: none; /* # Explanation: Removes the normal bullet only from dash-style list items. */
+}
+
+.note-content-input li.dash-list-item::before {
+    content: "-"; /* # Explanation: Adds a dash before dash-style list items. */
+    margin-right: 8px; /* # Explanation: Adds space between the dash and the text. */
 }
 
 .customize-field {

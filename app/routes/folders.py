@@ -122,7 +122,52 @@ def edit_folder(
         status_code=303
     )
 
-# Explanation: This deletes a folder from the website using a normal HTML form.
+# Explanation: This deletes all notes and child folders inside a folder before deleting the folder itself.
+def delete_folder_and_contents(folder_id: int, user_id: int, db: Session):
+    child_folders = (
+        db.query(models.Folder)
+        .filter(
+            models.Folder.parent_id == folder_id,
+            models.Folder.user_id == user_id
+        )
+        .all()
+    )
+
+    for child_folder in child_folders:
+        delete_folder_and_contents(child_folder.id, user_id, db)
+
+    db.flush()
+
+    notes_inside_folder = (
+        db.query(models.Note)
+        .filter(
+            models.Note.folder_id == folder_id,
+            models.Note.user_id == user_id
+        )
+        .all()
+    )
+
+    for note in notes_inside_folder:
+        db.delete(note)
+
+    db.flush()
+
+    folder_to_delete = (
+        db.query(models.Folder)
+        .filter(
+            models.Folder.id == folder_id,
+            models.Folder.user_id == user_id
+        )
+        .first()
+    )
+
+    if folder_to_delete:
+        db.delete(folder_to_delete)
+
+    db.flush()
+
+
+# Explanation: This deletes a folder, including all notes and folders inside it.
 @router.post("/folders/{folder_id}/delete")
 def delete_folder_form(
     folder_id: int,
@@ -132,11 +177,13 @@ def delete_folder_form(
     if "user_id" not in request.session:
         return RedirectResponse(url="/login", status_code=303)
 
+    user_id = request.session["user_id"]
+
     folder_to_delete = (
         db.query(models.Folder)
         .filter(
             models.Folder.id == folder_id,
-            models.Folder.user_id == request.session["user_id"]
+            models.Folder.user_id == user_id
         )
         .first()
     )
@@ -144,10 +191,16 @@ def delete_folder_form(
     if not folder_to_delete:
         raise HTTPException(status_code=404, detail="Folder not found")
 
-    db.delete(folder_to_delete)
+    parent_id = folder_to_delete.parent_id
+
+    delete_folder_and_contents(folder_id, user_id, db)
+
     db.commit()
 
-    return RedirectResponse(url="/index", status_code=303)
+    if parent_id is None:
+        return RedirectResponse(url="/index", status_code=303)
+
+    return RedirectResponse(url=f"/folders/{parent_id}", status_code=303)
 
 @router.get("/index")
 def index(request: Request, db: Session = Depends(get_db)):
