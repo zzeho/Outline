@@ -22,7 +22,7 @@
     <form 
         id="note-form" 
         method="POST" 
-        action="{% if note %}/notes/{{ note.id }}/edit{% else %}/folders/{{ folder.id }}/new_note{% endif %}" 
+        action="{% if note %}/notes/{{ note.id }}/edit{% elif notebook %}/notebooks/{{ notebook.id }}/new_page{% else %}/folders/{{ folder.id }}/new_note{% endif %}"
         class="note-form"
     >
 

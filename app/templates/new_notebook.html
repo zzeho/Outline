@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-content">
+
+    <div class="form-page">
+
+        <div class="form-card notebook-form-card">
+
+            <h1>Create notebook</h1>
+
+            <form method="POST" action="/folders/{{ folder.id }}/new_notebook">
+                <label for="title">
+                    Notebook title
+                </label>
+
+                <input
+                    type="text"
+                    name="title"
+                    id="title"
+                    placeholder="Example: Programming Notes"
+                    required
+                >
+
+                <button type="submit">
+                    Create notebook
+                </button>
+            </form>
+
+            <a href="/folders/{{ folder.id }}" class="notebook-back-link">
+                Back to {{ folder.name }}
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

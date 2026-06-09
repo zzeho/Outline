@@ -776,3 +776,240 @@ body {
     display: inline;
     align-items: center;
 }
+
+
+
+
+
+
+
+/* Notebook */
+
+
+
+
+.notebook-form-card {
+    max-width: 460px;
+    border-top: 5px solid #6a82ff;
+    text-align: left;
+}
+
+.notebook-form-card h1 {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.notebook-form-card label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.notebook-form-card input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c8c8c8;
+    border-radius: 9px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.notebook-form-card input:focus {
+    border-color: #6a82ff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(106, 130, 255, 0.18);
+}
+
+.notebook-form-card button {
+    margin-top: 6px;
+    background-color: #1e1e1e;
+    transition: 0.2s ease;
+}
+
+.notebook-form-card button:hover {
+    background-color: #6a82ff;
+}
+
+.notebook-back-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 18px;
+    margin-bottom: 18px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background-color: #ecefff;
+    color: #26336e;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.2s ease;
+}
+
+.notebook-back-link:hover {
+    background-color: #dce2ff;
+    transform: translateX(-2px);
+}
+
+.notebook-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 22px;
+    padding: 26px;
+    border-radius: 15px;
+    border-left: 7px solid #6a82ff;
+    background-color: white;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.10);
+}
+
+.notebook-header h1 {
+    margin-top: 0;
+    margin-bottom: 7px;
+    font-size: 34px;
+    overflow-wrap: anywhere;
+}
+
+.notebook-header p {
+    margin: 0;
+    color: #666;
+    font-size: 16px;
+}
+
+.notebook-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.notebook-actions form {
+    margin: 0;
+}
+
+.notebook-actions button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1e1e1e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.notebook-actions button:hover {
+    background-color: #6a82ff;
+}
+
+.notebook-actions form:last-child button {
+    background-color: #8f2929;
+}
+
+.notebook-actions form:last-child button:hover {
+    background-color: #b33a3a;
+}
+
+.notebook-edit-panel {
+    position: relative;
+}
+
+.notebook-edit-panel summary {
+    padding: 9px 13px;
+    border-radius: 8px;
+    background-color: #1e1e1e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+}
+
+.notebook-edit-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.notebook-edit-panel form {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    z-index: 50;
+    width: 240px;
+    padding: 14px;
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.notebook-edit-panel label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.notebook-edit-panel input {
+    width: 100%;
+    margin-bottom: 9px;
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.notebook-pages {
+    margin-top: 26px;
+}
+
+.notebook-pages .folder-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+    justify-content: start;
+    gap: 22px;
+}
+
+.notebook-page-card {
+    min-height: 230px;
+    width: 100%;
+    max-width: none;
+    border-left: 11px solid #4b5fbd;
+    background: repeating-linear-gradient(
+        white,
+        white 31px,
+        #e8ebf6 32px
+    );
+}
+
+.notebook-page-card .folder-card-content {
+    padding: 44px 24px 24px 29px;
+}
+
+.notebook-page-number {
+    display: inline-block;
+    margin-top: 0;
+    margin-bottom: 12px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background-color: #e4e9ff;
+    color: #384a9a;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.notebook-page-card h2 {
+    margin-top: 0;
+    color: #202020;
+    font-size: 23px;
+}
+
+@media (max-width: 700px) {
+    .notebook-header {
+        flex-direction: column;
+    }
+
+    .notebook-actions {
+        width: 100%;
+    }
+
+    .notebook-pages .folder-grid {
+        grid-template-columns: 1fr;
+    }
+}
