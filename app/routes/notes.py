@@ -101,6 +101,7 @@ def create_note(
         title=title,
         content=content,
         folder_id=folder_id,
+        notebook_id=None,
         user_id=user_id,
         font_family=font_family,
         font_size=font_size,

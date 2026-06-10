@@ -213,6 +213,12 @@ def index(request: Request, db: Session = Depends(get_db)):
         .all()
     )
 
+    notebooks = (
+        db.query(models.Notebook)
+        .filter(models.Notebook.user_id == request.session["user_id"])
+        .all()
+    )
+
     if len(folders) == 0:
         create_starter_folders(db, user_id)
 
@@ -232,7 +238,8 @@ def index(request: Request, db: Session = Depends(get_db)):
             "folders": folders,
             "current_folder": None,
             "notes": [],
-            "recent_notes": recent_notes
+            "recent_notes": recent_notes,
+            "notebooks": notebooks
         }
     )
 
@@ -278,7 +285,13 @@ def open_folder(
 
     notes = db.query(models.Note).filter(
         models.Note.folder_id == folder_id,
+        models.Note.notebook_id == None,
         models.Note.user_id == user_id
+    ).all()
+
+    notebooks = db.query(models.Notebook).filter(
+        models.Notebook.folder_id == folder_id,
+        models.Notebook.user_id == user_id
     ).all()
 
     recent_notes = get_recent_notes(request, db)
@@ -290,6 +303,7 @@ def open_folder(
             "current_folder": current_folder,
             "folders": folders,
             "notes": notes,
+            "notebooks": notebooks,
             "recent_notes": recent_notes
         }
     )

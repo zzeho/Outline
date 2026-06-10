@@ -289,7 +289,7 @@ body {
 
 .content-split {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 320px 1fr;
     gap: 40px;
     align-items: start;
 }
@@ -304,32 +304,26 @@ body {
     padding-right: 0;
 }
 
-.folders-column {
-    padding-right: 30px;
-}
-
-.notes-column {
-    border-left: 2px solid #d0d0d0;
-    padding-left: 40px;
-}
-
 .notes-column .folder-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    justify-content: start;
+    gap: 24px;
 }
 
 .note-card {
-    min-height: 200px;
+    min-height: 300px;
     width: 260px;
     max-width: 100%;
     border-radius: 8px;
-    border-left: 14px solid #1e1e1e;
-    padding: 28px 28px 28px 34px;
+    border: 1px solid black;
     position: relative;
-    background: repeating-linear-gradient(
-        rgb(191, 222, 214),
-        white 34px,
-        #e9e9e9 35px
+    background-color: #fffdf5;
+    background-image: linear-gradient(
+        #000000, transparent 1px
     );
+    background-size: 100% 28px;
+    overflow: hidden;
 }
 
 .note-card .folder-card-link {
@@ -343,19 +337,16 @@ body {
 }
 
 .note-card .folder-card-content {
-    min-width: 0;
-    height: 100%;
-    box-sizing: border-box;
-    padding: 45px 28px 28px 34px;
-    align-items: flex-start;
-    margin-top: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .note-card h2 {
     font-size: 24px;
     line-height: 1.2;
-    margin-top: 0;
-    margin-bottom: 24px;
+    margin-top: 0%;
     max-width: 100%;
     overflow-wrap: break-word;
     word-break: normal;
@@ -374,6 +365,46 @@ body {
     right: 1px;
     top: 1px;
     position: absolute;
+}
+
+.notebook-card {
+    min-height: 260px;
+    width: 220px;
+    max-width: 100%;
+    border-radius: 8px;
+    border-left: 14px solid #1e1e1e;
+    padding: 28px 28px 28px 34px;
+    position: relative;
+    background-color: rgb(206, 199, 233);
+    background-size: 100%;
+}
+
+.notebook-card h2 {
+    font-size: 24px;
+    line-height: 1.2;
+    margin-top: 0%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+    color: black
+}
+
+.notebook-card .folder-menu {
+    color: white;
+    z-index: 30;
+    right: 1px;
+    top: 1px;
+    position: absolute;
+}
+
+.notebook-card::before {
+    content: ""; /* # Explanation: Creates a decorative vertical line. */
+    position: absolute; /* # Explanation: Places the line inside the note card. */
+    top: 0; /* # Explanation: Starts the line at the top of the card. */
+    bottom: 0; /* # Explanation: Extends the line to the bottom of the card. */
+    left: 160px; /* # Explanation: Positions the margin line after the dark spine. */
+    width: 10px; /* # Explanation: Sets the thickness of the margin line. */
+    background-color: #000000; /* # Explanation: Gives the margin line a soft red color. */
 }
 
 @media (max-width: 900px) {
@@ -403,6 +434,7 @@ body {
     .folders-column {
         padding-right: 0;
     }
+
 
 
 

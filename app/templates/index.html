@@ -123,9 +123,40 @@
 
         {% if current_folder %}
             <section class="notes-column">
-                <h2>Notes</h2>
+                <h2>Notebooks/Notes</h2>
 
                 <div class="folder-grid">
+
+                    {% for notebook in notebooks %}
+                        <div class="folder-card notebook-card">
+
+                            <a href="/notebooks/{{ notebook.id }}" class="folder-card-link">
+                                <div class="folder-card-content">
+                                    <div>
+                                        <h2>{{ notebook.title }}</h2>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <details class="folder-menu">
+                                <summary>⋯</summary>
+
+                                <div class="folder-menu-dropdown">
+
+                                    <form 
+                                        method="POST" 
+                                        action="/notebooks/{{ notebook.id }}/delete"
+                                        onsubmit="return confirm('Are you sure you want to delete this notebook?');"
+                                    >
+                                        <button type="submit">Delete</button>
+                                    </form>
+
+                                </div>
+                            </details>
+
+                        </div>
+                    {% endfor %}
+
                     {% for note in notes %}
                         <div class="folder-card note-card">
 
