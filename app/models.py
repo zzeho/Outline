@@ -1,5 +1,5 @@
 # Import SQLAlchemy column types
-from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime
+from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.database import Base
@@ -29,6 +29,7 @@ class Folder(Base):
     parent_id = Column(Integer, ForeignKey("folders.id"), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     image_url = Column(String, nullable=True)
+    is_course = Column(Boolean, default=False)
 
 class Content(Base):
     __tablename__ = "contents"

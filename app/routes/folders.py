@@ -42,6 +42,7 @@ def create_folder_form(
     name: str = Form(...),
     parent_id: str = Form(""),
     image_url: str = Form(None),
+    is_course: bool = Form(False),
     db: Session = Depends(get_db)
 ):
     if "user_id" not in request.session:
@@ -58,6 +59,7 @@ def create_folder_form(
         name=name,
         parent_id=parent_id,
         image_url=image_url,
+        is_course=is_course,
         user_id=user_id
     )
     db.add(new_folder)
