@@ -1,0 +1,125 @@
+<button
+    type="button"
+    id="openAiSidebar"
+    class="ai-sidebar-open-button"
+>
+    AI
+</button>
+
+<aside class="ai-sidebar" id="aiSidebar">
+    <div class="ai-sidebar-header">
+        <h2>AI Assistant</h2>
+        <p id="aiCourseName">Current Course</p>
+    </div>
+
+    <button
+        type="button"
+        id="closeAiSidebar"
+        aria-label="Close AI sidebar"
+    >
+        ×
+    </button>
+
+    <div class="ai-sidebar-content">
+        <div class="ai-messages" id="aiMessages">
+            <div class="ai-message ai-message-assistant">
+                Ask me anything about this course.
+            </div>
+        </div>
+    </div>
+
+    <form class="ai-input-area" id="aiForm">
+        <textarea
+            id="aiPrompt"
+            name="prompt"
+            placeholder="Ask about your course notes..."
+            rows="3"
+        ></textarea>
+
+        <button type="submit" id="sendAiPrompt">
+            Send
+        </button>
+    </form>
+</aside>
+
+<script>
+    const aiSidebar = document.querySelector("#aiSidebar");
+    const openAiSidebarButton = document.querySelector("#openAiSidebar");
+    const closeAiSidebarButton = document.querySelector("#closeAiSidebar");
+
+    openAiSidebarButton.addEventListener("click", function () {
+        aiSidebar.classList.add("ai-sidebar-open");
+    });
+
+    closeAiSidebarButton.addEventListener("click", function () {
+        aiSidebar.classList.remove("ai-sidebar-open");
+    });
+    const aiForm = document.querySelector("#aiForm");
+    const aiPrompt = document.querySelector("#aiPrompt");
+    const aiMessages = document.querySelector("#aiMessages");
+    const aiCourseName = document.querySelector("#aiCourseName");
+
+    aiForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const prompt = aiPrompt.value.trim();
+
+        if (prompt === "") {
+            return;
+        }
+
+        const userMessage = document.createElement("div");
+        userMessage.classList.add("ai-message");
+        userMessage.textContent = prompt;
+
+        aiMessages.appendChild(userMessage);
+
+        aiPrompt.value = "";
+
+        fetch("/ai/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                prompt: prompt,
+                notebook_id: {{ notebook.id }}
+            })
+        })
+        .then(function (response) {
+            if (!response.ok) {
+                return response.json().then(function (data) {
+                    throw new Error(data.detail || "AI request failed");
+                });
+            }
+
+            return response.json();
+        })
+        .then(function (data) {
+            aiCourseName.textContent = data.course_name;
+
+            const assistantMessage = document.createElement("div");
+
+            assistantMessage.classList.add(
+                "ai-message",
+                "ai-message-assistant"
+            );
+
+            assistantMessage.textContent = data.answer;
+
+            aiMessages.appendChild(assistantMessage);
+        })
+        .catch(function (error) {
+            const errorMessage = document.createElement("div");
+
+            errorMessage.classList.add(
+                "ai-message",
+                "ai-message-assistant"
+            );
+
+            errorMessage.textContent = error.message;
+
+            aiMessages.appendChild(errorMessage);
+        });
+    });
+</script>

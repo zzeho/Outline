@@ -9,14 +9,23 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
-# This function sends study text to OpenAI and returns a short summary.
-def summarize_text(text: str):
+# Explanation: This asks the AI a question using only notes from the selected course.
+def ask_course_ai(question: str, course_name: str, course_content: str):
     response = client.responses.create(
         model="gpt-5-mini",
+        instructions=(
+            f"You are a study assistant for the course '{course_name}'. "
+            "Answer using the provided course notes. "
+            "If the answer cannot be found in the course notes, say that clearly."
+        ),
         input=f"""
-Summarize the following study material clearly and concisely.
+COURSE NOTES:
 
-{text}
+{course_content}
+
+QUESTION:
+
+{question}
 """,
     )
 
