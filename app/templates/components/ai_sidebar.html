@@ -9,7 +9,7 @@
 <aside class="ai-sidebar" id="aiSidebar">
     <div class="ai-sidebar-header">
         <h2>AI Assistant</h2>
-        <p id="aiCourseName">Current Course</p>
+        <p id="aiCourseName">{{ folder.name }}</p>
     </div>
 
     <button
@@ -23,7 +23,7 @@
     <div class="ai-sidebar-content">
         <div class="ai-messages" id="aiMessages">
             <div class="ai-message ai-message-assistant">
-                Ask me anything about this course.
+                Ask me anything about {{ folder.name }}.
             </div>
         </div>
     </div>
@@ -83,7 +83,7 @@
             },
             body: JSON.stringify({
                 prompt: prompt,
-                notebook_id: {{ notebook.id }}
+                folder_id: {{ folder.id }}
             })
         })
         .then(function (response) {

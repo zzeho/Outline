@@ -407,6 +407,49 @@ body {
     background-color: #000000; /* # Explanation: Gives the margin line a soft red color. */
 }
 
+.note-content-input img {
+    max-width: 100%;
+    height: auto;
+    resize: both;
+    overflow: auto;
+    display: block;
+}
+
+.note-image-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.note-image-wrapper.selected {
+    outline: 2px solid #6a82ff;
+}
+
+.note-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.note-image-resize-handle {
+    display: none;
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    right: -7px;
+    bottom: -7px;
+    background-color: #1e1e1e;
+    border: 2px solid white;
+    border-radius: 50%;
+    cursor: nwse-resize;
+    z-index: 5;
+}
+
+.note-image-wrapper.selected .note-image-resize-handle {
+    display: block;
+}
+
 @media (max-width: 900px) {
     .content-split {
         grid-template-columns: 1fr;

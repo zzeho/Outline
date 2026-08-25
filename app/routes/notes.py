@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, Request, Form, HTTPException
+from fastapi import APIRouter, Depends, Request, Form, HTTPException, File, UploadFile
 from pydantic import BaseModel
 from typing import Optional
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-
+import os
+import uuid
 from app import models
 from app.database import get_db
-
 
 router = APIRouter()
 
@@ -36,6 +36,45 @@ def get_recent_notes(request: Request, db: Session):
         .limit(5)
         .all()
     )
+
+# Explanation: This receives a pasted image, saves it in the static uploads folder, and returns its URL.
+@router.post("/notes/upload-image")
+def upload_note_image(
+    request: Request,
+    image: UploadFile = File(...),
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    allowed_types = {
+        "image/png": ".png",
+        "image/jpeg": ".jpg",
+        "image/webp": ".webp",
+        "image/gif": ".gif",
+    }
+
+    if image.content_type not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image type"
+        )
+
+    extension = allowed_types[image.content_type]
+    filename = f"{uuid.uuid4()}{extension}"
+
+    upload_folder = "static/uploads/note_images"
+    os.makedirs(upload_folder, exist_ok=True)
+
+    file_path = os.path.join(upload_folder, filename)
+
+    with open(file_path, "wb") as file:
+        file.write(image.file.read())
+
+    return {
+        "image_url": f"/static/uploads/note_images/{filename}"
+    }
 
 # Explanation: This opens the note.html page for creating a new note inside a specific folder.
 @router.get("/folders/{folder_id}/new_note")
