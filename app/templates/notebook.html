@@ -56,6 +56,29 @@
                 </form>
             </details>
 
+            <details class="add-file">
+                <summary>
+                    Add file as a page
+                </summary>
+
+                <form
+                    method="POST"
+                    action="/notebooks/{{ notebook.id }}/add_file"
+                    enctype="multipart/form-data"
+                >
+                    <input
+                        type="file"
+                        name="attachment"
+                        id="attachmentUpload"
+                        accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.pptx"
+                        required
+                    >
+                    <button type="submit">
+                        Add file
+                    </button>
+                </form>
+            </details>
+
             <form
                 method="POST"
                 action="/notebooks/{{ notebook.id }}/delete"
@@ -92,25 +115,33 @@
                 {% for page in pages %}
 
                     <div class="folder-card note-card notebook-page-card">
+                        
+                        {% if page.note_type == "text" %}
+                            <a
+                                href="/notes/{{ page.id }}"
+                                class="folder-card-link"
+                            >
+                        {% else %}
+                            <a
+                                href="/notebooks/{{ notebook.id }}/files/{{ page.id }}"
+                                class="folder-card-link"
+                                >
+                        {% endif %}
 
-                        <a
-                            href="/notes/{{ page.id }}"
-                            class="folder-card-link"
-                        >
-                            <div class="folder-card-content">
+                                <div class="folder-card-content">
 
-                                <div>
-                                    <p class="notebook-page-number">
-                                        Page {{ page.page_number }}
-                                    </p>
+                                    <div>
+                                        <p class="notebook-page-number">
+                                            Page {{ page.page_number }}
+                                        </p>
 
-                                    <h2>
-                                        {{ page.title }}
-                                    </h2>
+                                        <h2>
+                                            {{ page.title }}
+                                        </h2>
+                                    </div>
+
                                 </div>
-
-                            </div>
-                        </a>
+                            </a>
 
                         <details class="folder-menu">
 
@@ -140,7 +171,7 @@
 
                                 <form
                                     method="POST"
-                                    action="/notes/{{ page.id }}/delete"
+                                    action="/notebooks/{{ notebook.id }}/pages/{{ page.id }}/delete"
                                     onsubmit="return confirm('Are you sure you want to delete this page?');"
                                 >
                                     <button type="submit">

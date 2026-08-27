@@ -128,6 +128,27 @@
 
         </div>
 
+        {% if note %}
+        <div class="note-attachments">
+            <strong>Attachments</strong>
+
+            {% if attachments %}
+                {% for attachment in attachments %}
+                    <div>
+                        <a
+                            href="/static/uploads/attachments/{{ attachment.stored_filename }}"
+                            target="_blank"
+                        >
+                            📎 {{ attachment.filename }}
+                        </a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <span>No attachments</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
         <div class="note-paper note-template-a4" style="
                 background-color: {% if note and note.background_color %}{{ note.background_color }}{% else %}#ffffff{% endif %};
             ">

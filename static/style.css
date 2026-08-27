@@ -864,7 +864,17 @@ body {
     gap: 12px;
 }
 
-
+.note-attachments {
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 12px;
+    gap: 12px;
+}
 
 
 
@@ -1040,6 +1050,22 @@ body {
     padding: 9px;
     border: 1px solid #ccc;
     border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.add-file {
+    padding: 9px 13px;
+    border-radius: 8px;
+    background-color: #1e1e1e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-file input {
+    width: 100%;
+    margin-bottom: 9px;
+    padding: 9px;
     box-sizing: border-box;
 }
 

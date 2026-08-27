@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-content">
+
+    <a
+        href="/notebooks/{{ notebook.id }}"
+        class="notebook-back-link"
+    >
+        ← Back to {{ notebook.title }}
+    </a>
+
+    <h1>{{ file_page.title }}</h1>
+
+    {% if file_page.note_type == "pdf" %}
+
+        <iframe
+            src="{{ file_url }}"
+            width="100%"
+            height="900"
+        ></iframe>
+
+    {% elif file_page.note_type in ["png", "jpg", "jpeg", "webp"] %}
+
+        <img
+            src="{{ file_url }}"
+            alt="{{ file_page.title }}"
+            style="max-width: 100%; height: auto;"
+        >
+
+    {% else %}
+
+        <a
+            href="{{ file_url }}"
+            target="_blank"
+        >
+            Open {{ file_page.title }}
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

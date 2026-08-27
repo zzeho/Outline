@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, Request, Form, HTTPException
+from fastapi import APIRouter, Depends, Request, Form, HTTPException, File, UploadFile
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-
+import os
+import uuid
 from app import models
 from app.database import get_db
 
@@ -106,7 +107,6 @@ def new_notebook_page(
         }
     )
 
-
 # Explanation: This creates a new notebook inside a folder owned by the logged-in user.
 @router.post("/folders/{folder_id}/new_notebook")
 def create_notebook(
@@ -180,6 +180,64 @@ def view_notebook(
         }
     )
 
+# Explanation: This opens a notebook page that represents an uploaded file.
+@router.get("/notebooks/{notebook_id}/files/{note_id}")
+def view_file_page(
+    notebook_id: int,
+    note_id: int,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse(url="/login", status_code=303)
+
+    notebook = get_user_notebook(notebook_id, user_id, db)
+
+    file_page = (
+        db.query(models.Note)
+        .filter(
+            models.Note.id == note_id,
+            models.Note.notebook_id == notebook_id,
+            models.Note.user_id == user_id
+        )
+        .first()
+    )
+
+    if not file_page:
+        raise HTTPException(
+            status_code=404,
+            detail="File page not found"
+        )
+
+    if file_page.note_type == "text":
+        raise HTTPException(
+            status_code=400,
+            detail="This is not a file page"
+        )
+
+    folder = get_user_folder(
+        notebook.folder_id,
+        user_id,
+        db
+    )
+
+    recent_notes = get_recent_notes(request, db)
+
+    file_url = "/" + file_page.file_path.replace("\\", "/")
+
+    return templates.TemplateResponse(
+        "file_page.html",
+        {
+            "request": request,
+            "notebook": notebook,
+            "folder": folder,
+            "file_page": file_page,
+            "file_url": file_url,
+            "recent_notes": recent_notes
+        }
+    )
 
 # Explanation: This opens the note editor for creating a new page inside a notebook.
 @router.get("/notebooks/{notebook_id}/new_page")
@@ -210,6 +268,95 @@ def new_notebook_page_note(
         }
     )
 
+@router.post("/notebooks/{notebook_id}/add_file")
+def add_file_as_page(
+    notebook_id: int,
+    request: Request,
+    attachment: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse(url="/login", status_code=303)
+
+    notebook = get_user_notebook(notebook_id, user_id, db)
+
+    allowed_extensions = {
+        ".pdf",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".txt",
+        ".docx",
+        ".pptx"
+    }
+
+    original_filename = attachment.filename or "file"
+
+    extension = os.path.splitext(original_filename)[1].lower()
+
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="File type not allowed"
+        )
+
+    stored_filename = f"{uuid.uuid4()}{extension}"
+
+    upload_folder = "static/uploads/notebook_files"
+    os.makedirs(upload_folder, exist_ok=True)
+
+    file_path = os.path.join(upload_folder, stored_filename)
+
+    contents = attachment.file.read()
+
+    max_file_size = 20 * 1024 * 1024
+
+    if len(contents) > max_file_size:
+        raise HTTPException(
+            status_code=400,
+            detail="File is too large"
+        )
+
+    with open(file_path, "wb") as file:
+        file.write(contents)
+
+    highest_page_number = (
+        db.query(models.Note)
+        .filter(
+            models.Note.notebook_id == notebook_id,
+            models.Note.user_id == user_id
+        )
+        .order_by(models.Note.page_number.desc())
+        .first()
+    )
+
+    if highest_page_number and highest_page_number.page_number:
+        next_page_number = highest_page_number.page_number + 1
+    else:
+        next_page_number = 1
+
+    new_page = models.Note(
+        title=original_filename,
+        content=None,
+        note_type=extension.replace(".", ""),
+        file_path=file_path,
+        folder_id=notebook.folder_id,
+        notebook_id=notebook_id,
+        user_id=user_id,
+        page_number=next_page_number
+    )
+
+    db.add(new_page)
+    db.commit()
+    db.refresh(new_page)
+
+    return RedirectResponse(
+        url=f"/notebooks/{notebook_id}",
+        status_code=303
+    )
 
 # Explanation: This creates a new note inside a notebook and gives it the next available page number.
 @router.post("/notebooks/{notebook_id}/new_page")
@@ -402,6 +549,45 @@ def move_page_down(
         status_code=303
     )
 
+# Explanation: This deletes one notebook page and then fixes the remaining page numbers.
+@router.post("/notebooks/{notebook_id}/pages/{note_id}/delete")
+def delete_notebook_page(
+    notebook_id: int,
+    note_id: int,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        return RedirectResponse(url="/login", status_code=303)
+
+    get_user_notebook(notebook_id, user_id, db)
+
+    page = (
+        db.query(models.Note)
+        .filter(
+            models.Note.id == note_id,
+            models.Note.notebook_id == notebook_id,
+            models.Note.user_id == user_id
+        )
+        .first()
+    )
+
+    if not page:
+        raise HTTPException(status_code=404, detail="Page not found")
+
+    db.delete(page)
+    db.flush()
+
+    normalize_page_numbers(notebook_id, user_id, db)
+
+    db.commit()
+
+    return RedirectResponse(
+        url=f"/notebooks/{notebook_id}",
+        status_code=303
+    )
 
 # Explanation: This deletes a notebook, its note blocks, and every note page inside it.
 @router.post("/notebooks/{notebook_id}/delete")

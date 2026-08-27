@@ -271,13 +271,19 @@ def view_note(
 
     recent_notes = get_recent_notes(request, db)
 
+    attachments = (db.query(models.Attachment).filter(
+        models.Attachment.note_id == note.id,
+        models.Attachment.user_id == user_id).all()
+    )
+
     return templates.TemplateResponse(
         "note.html",
         {
             "request": request,
             "folder": folder,
             "note": note,
-            "recent_notes": recent_notes
+            "recent_notes": recent_notes,
+            "attachments": attachments
         }
     )
 
