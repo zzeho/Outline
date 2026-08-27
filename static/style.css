@@ -852,6 +852,18 @@ body {
     align-items: center;
 }
 
+.attachment-field {
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 12px;
+    gap: 12px;
+}
+
 
 
 

@@ -37,6 +37,92 @@ def get_recent_notes(request: Request, db: Session):
         .all()
     )
 
+# Explanation: This uploads a file and connects it to an existing note.
+@router.post("/notes/{note_id}/attachments")
+def upload_attachment(
+    note_id: int,
+    request: Request,
+    attachment: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    note = (
+        db.query(models.Note)
+        .filter(
+            models.Note.id == note_id,
+            models.Note.user_id == user_id
+        )
+        .first()
+    )
+
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+
+    allowed_extensions = {
+        ".pdf",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".txt",
+        ".docx",
+        ".pptx"
+    }
+
+    original_filename = attachment.filename or "file"
+
+    extension = os.path.splitext(original_filename)[1].lower()
+
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="File type not allowed"
+        )
+
+    stored_filename = f"{uuid.uuid4()}{extension}"
+
+    upload_folder = "static/uploads/attachments"
+    os.makedirs(upload_folder, exist_ok=True)
+
+    file_path = os.path.join(upload_folder, stored_filename)
+
+    contents = attachment.file.read()
+
+    max_file_size = 20 * 1024 * 1024
+
+    if len(contents) > max_file_size:
+        raise HTTPException(
+            status_code=400,
+            detail="File is too large"
+        )
+
+    with open(file_path, "wb") as file:
+        file.write(contents)
+
+    new_attachment = models.Attachment(
+        filename=original_filename,
+        stored_filename=stored_filename,
+        file_path=file_path,
+        content_type=attachment.content_type,
+        file_size=len(contents),
+        note_id=note.id,
+        user_id=user_id
+    )
+
+    db.add(new_attachment)
+    db.commit()
+    db.refresh(new_attachment)
+
+    return {
+        "id": new_attachment.id,
+        "filename": new_attachment.filename,
+        "url": f"/static/uploads/attachments/{stored_filename}"
+    }
+
 # Explanation: This receives a pasted image, saves it in the static uploads folder, and returns its URL.
 @router.post("/notes/upload-image")
 def upload_note_image(

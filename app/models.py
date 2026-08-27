@@ -88,3 +88,16 @@ class Notebook(Base):
         server_default=func.now(),
         onupdate=func.now()
     )
+
+class Attachment(Base):
+    __tablename__ = "attachments"
+
+    id = Column(Integer, primary_key=True)
+    filename = Column(String, nullable=False)
+    stored_filename = Column(String, nullable=False)
+    file_path = Column(String, nullable=False)
+    content_type = Column(String)
+    file_size = Column(Integer)
+
+    note_id = Column(Integer, ForeignKey("notes.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
