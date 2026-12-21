@@ -1,133 +1,34 @@
-
 # Outline
 
-Outline is an AI-powered workspace designed to help users organize, understand, and interact with their notes and study materials.
+Outline is a full-stack study workspace for organizing notes, notebooks and course materials. The project started as a personal tool to improve how I organize my university studies.
 
-The project started as a study-focused application, but the long-term vision is a flexible AI workspace that can organize almost any type of information.
+## Current features
 
----
+- User registration and session-based authentication
+- Customizable nested folder structure
+- Notebooks with multiple pages
+- Rich-text note editor
+- Automatic note saving
+- PostgreSQL database integration
+- AI assistant backend that retrieves course-specific notes and uses the OpenAI API to provide context-aware study assistance
 
-# Core Vision
+## Technologies
 
-Users can create their own hierarchical workspace structure.
+| Component | Technologies |
+|---|---|
+| Backend | Python, FastAPI |
+| Frontend | HTML, CSS, JavaScript, Jinja2 |
+| Database | PostgreSQL, SQLAlchemy |
+| AI | OpenAI Responses API |
+| Version control | Git, GitHub |
 
-Example:
+## Project status
 
-```text
-Year 1
-└── Period 1
-    └── Databases
-```
+Outline is currently a working prototype under development. The core workspace and note-taking functionality have been implemented, while the AI integration requires further testing.
 
-But the structure is fully customizable and not limited to studies.
+## Future improvements
 
-Users could also create structures like:
-
-```text
-Work
-└── Startup Ideas
-```
-
-or
-
-```text
-Personal
-└── Gym Notes
-```
-
-The system is designed around flexible nested spaces instead of hardcoded categories.
-
----
-
-# Main Idea
-
-The user can:
-
-- Write notes directly inside the app
-- Upload handwritten notes or images
-- Upload PDFs or text
-- Organize everything into nested spaces/folders
-
-AI will then be able to:
-
-- Summarize notes
-- Extract important concepts
-- Detect and save formulas
-- Explain formulas and constants
-- Generate structured study material
-- Create simplified summaries
-- Potentially generate practice questions later
-
----
-
-# Long-Term Direction
-
-The long-term goal is to create a workspace that feels like a mix of:
-
-- AI assistant
-- note-taking app
-- study workspace
-- file system
-- knowledge organization tool
-
-The project may eventually support:
-
-- Tablet support
-- Mobile support
-- Stylus handwritten notes
-- AI handwriting interpretation
-- Cross-device syncing
-- AI-powered search
-- Flashcard generation
-- Smart recommendations
-- Calendar/task integration
-
----
-
-# Technical Direction
-
-Current stack:
-
-- FastAPI
-- PostgreSQL
-- SQLAlchemy
-- Python
-
-Planned additions:
-
-- Alembic migrations
-- Authentication system
-- AI integrations
-- File uploads
-- OCR / handwriting recognition
-- Frontend framework later if needed
-
----
-
-# Database Philosophy
-
-Instead of hardcoding structures like:
-
-- Year
-- Period
-- Course
-
-the project uses flexible nested "spaces".
-
-A space can contain other spaces, similar to folders in a file system.
-
-This allows users to build their own organizational structures freely.
-
----
-
-# Current Status
-
-Current work focuses on:
-
-- Backend architecture
-- PostgreSQL setup
-- Database models
-- Flexible nested workspace structure
-- Learning scalable backend design
-
-Frontend and AI functionality will come later.
+- Improved file and PDF handling
+- Further AI functionality
+- Automated testing
+- Security improvements
